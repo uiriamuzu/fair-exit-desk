@@ -1,0 +1,61 @@
+import Fastify from "fastify";
+import { PublicKey, Connection } from "@solana/web3.js";
+import { config } from "dotenv";
+import { fileURLToPath } from "node:url";
+import { CoinGecko } from "@fair-exit/cg-client";
+import { PoolReader } from "@fair-exit/pool-reader";
+import { DepthEngine, report } from "@fair-exit/depth-engine";
+
+export function createApi() {
+  config({
+    path: fileURLToPath(new URL("../../../.env", import.meta.url)),
+    quiet: true,
+  });
+  const market = new CoinGecko(process.env.CG_API_KEY ?? "");
+  const rpc = new Connection(
+    process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com",
+    "confirmed",
+  );
+  const engine = new DepthEngine(market, new PoolReader(rpc));
+  const app = Fastify({ logger: false });
+  app.get<{ Querystring: Record<string, string> }>(
+    "/case-data",
+    async (req) => {
+      const { path, ...params } = req.query;
+      return market.caseData(path, params);
+    },
+  );
+  for (const path of ["depth", "health", "reserve"]) {
+    app.get<{ Params: { mint: string }; Querystring: { amount?: string } }>(
+      "/" + path + "/:mint",
+      async (req, reply) => {
+        const { mint } = req.params;
+        try {
+          if (new PublicKey(mint).toBase58() !== mint) throw new Error();
+        } catch {
+          return reply.code(400).send({ error: "Invalid Solana mint" });
+        }
+        const amount =
+          req.query.amount === undefined ? undefined : Number(req.query.amount);
+        if (
+          (path === "reserve" && amount === undefined) ||
+          (amount !== undefined && (!Number.isFinite(amount) || amount <= 0))
+        )
+          return reply
+            .code(400)
+            .send({ error: "Supply a positive finite token amount" });
+        const output = report(await engine.snapshot(mint), amount);
+        if (path === "health")
+          return {
+            mint,
+            health: output.health,
+            flags: output.flags,
+            coverage: output.healthCoverage,
+            attribution: output.attribution,
+          };
+        return output;
+      },
+    );
+  }
+  return app;
+}

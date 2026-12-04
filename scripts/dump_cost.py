@@ -5,7 +5,7 @@ dump_cost.py — measure what a large sell into a thin Solana pool actually cost
 Feeds the Fair-Exit Desk case studies. Uses the CoinGecko Pro API (Analyst plan).
 
 Usage:
-  Set CG_API_KEY in the gitignored .env file.
+  Start the local CoinGecko proxy with pnpm api.
   python3 dump_cost.py ansem
   python3 dump_cost.py whitewhale
   python3 dump_cost.py bonk
@@ -25,19 +25,7 @@ import argparse, json, os, sys, time, datetime as dt
 from collections import defaultdict
 import urllib.request, urllib.parse
 
-BASE = "https://pro-api.coingecko.com/api/v3"
-def _load_dotenv(path=".env"):
-    """Read CG_API_KEY from a local .env if it isn't already set. Never prints it."""
-    if os.environ.get("CG_API_KEY") or not os.path.exists(path):
-        return
-    for line in open(path, encoding="utf-8-sig"):
-        if "=" in line and not line.lstrip().startswith("#"):
-            k, v = line.strip().split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-
-
-_load_dotenv()
-KEY = os.environ.get("CG_API_KEY")
+BASE = "http://127.0.0.1:8787/case-data"
 
 CASES = {
     # name: (search query, event start UTC, event end UTC, note)
@@ -51,10 +39,8 @@ CASES = {
 
 
 def get(path, params=None):
-    if not KEY:
-        sys.exit("Set CG_API_KEY in your environment (do not hard-code it).")
-    url = BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
-    req = urllib.request.Request(url, headers={"x-cg-pro-api-key": KEY, "accept": "application/json"})
+    query = urllib.parse.urlencode({"path": path, **(params or {})})
+    req = urllib.request.Request(BASE + "?" + query, headers={"accept": "application/json"})
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:

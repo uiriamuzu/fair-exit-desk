@@ -1,0 +1,13 @@
+{
+  "name": "@fair-exit/api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fair-exit/depth-engine": "workspace:*",
+    "@fair-exit/cg-client": "workspace:*",
+    "@fair-exit/pool-reader": "workspace:*",
+    "fastify": "^5.6.0",
+    "@solana/web3.js": "^1.98.4",
+    "dotenv": "^17.2.3"
+  }
+}

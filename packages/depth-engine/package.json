@@ -1,0 +1,10 @@
+{
+  "name": "@fair-exit/depth-engine",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@fair-exit/cg-client": "workspace:*",
+    "@fair-exit/pool-reader": "workspace:*"
+  }
+}
