@@ -1,0 +1,47 @@
+{
+  "case": "bonk",
+  "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+  "window_utc": [
+    "2026-07-06T06:00",
+    "2026-07-07T18:00"
+  ],
+  "note": "BonkDAO treasury drained (~4.4T BONK, ~$20M) and sold; deep liquidity, price fell only ~7-10%. Control case.",
+  "pre_event_price_usd": 4.789702793934976e-06,
+  "lowest_price_in_window_usd": 4.067435919815175e-06,
+  "max_drawdown_pct": -15.1,
+  "price_6h_after_usd": 4.138130154429731e-06,
+  "volume_in_window_usd": 1111690.69,
+  "token_mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  "top_sellers": [
+    {
+      "wallet": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+      "sell_trades": 1176,
+      "tokens_sold": 18933009025.11343,
+      "usd_received": 82657.85,
+      "vwap_usd": 4.365806075676667e-06,
+      "value_at_pre_event_price_usd": 90683.49,
+      "slippage_cost_usd": 8025.64,
+      "slippage_cost_pct": 8.9
+    },
+    {
+      "wallet": "4jjEXcFPXw7WVGXSTb227HW6wfLprjh2RtiHty4GbetE",
+      "sell_trades": 665,
+      "tokens_sold": 3105910096.6775093,
+      "usd_received": 13590.27,
+      "vwap_usd": 4.375617513833134e-06,
+      "value_at_pre_event_price_usd": 14876.39,
+      "slippage_cost_usd": 1286.11,
+      "slippage_cost_pct": 8.6
+    },
+    {
+      "wallet": "93U65rT9tdPCwzpXVp4o6FUax7w4nmxtat44nmZtqV3x",
+      "sell_trades": 86,
+      "tokens_sold": 2731533199.30625,
+      "usd_received": 11907.64,
+      "vwap_usd": 4.359325374594387e-06,
+      "value_at_pre_event_price_usd": 13083.23,
+      "slippage_cost_usd": 1175.59,
+      "slippage_cost_pct": 9.0
+    }
+  ]
+}

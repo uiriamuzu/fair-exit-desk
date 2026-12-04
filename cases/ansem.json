@@ -1,0 +1,47 @@
+{
+  "case": "ansem",
+  "pool": "FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+  "window_utc": [
+    "2026-11-24T10:00",
+    "2026-11-24T12:00"
+  ],
+  "note": "Hacked holder wallet liquidated into the pool; token fell ~54-60% within about an hour.",
+  "pre_event_price_usd": 0.020045654673944622,
+  "lowest_price_in_window_usd": 0.013627492589665165,
+  "max_drawdown_pct": -32.0,
+  "price_6h_after_usd": 0.02086620205843232,
+  "volume_in_window_usd": 4322177.85,
+  "token_mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+  "top_sellers": [
+    {
+      "wallet": "8deJ9xeUvXSJwicYptA9mHsU2rN2pDx37KWzkDkEXhU6",
+      "sell_trades": 4,
+      "tokens_sold": 6120458.896392001,
+      "usd_received": 121305.13,
+      "vwap_usd": 0.01981961376852035,
+      "value_at_pre_event_price_usd": 122688.61,
+      "slippage_cost_usd": 1383.47,
+      "slippage_cost_pct": 1.1
+    },
+    {
+      "wallet": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+      "sell_trades": 173,
+      "tokens_sold": 2690911.5283990013,
+      "usd_received": 60983.36,
+      "vwap_usd": 0.022662714027880684,
+      "value_at_pre_event_price_usd": 53941.08,
+      "slippage_cost_usd": -7042.28,
+      "slippage_cost_pct": -13.1
+    },
+    {
+      "wallet": "CccSh2xwBvmiwiUwZRjQvktwTQHz8yypSPCKM3tHy1eU",
+      "sell_trades": 10,
+      "tokens_sold": 2457018.635559,
+      "usd_received": 54433.13,
+      "vwap_usd": 0.022154136755623114,
+      "value_at_pre_event_price_usd": 49252.55,
+      "slippage_cost_usd": -5180.58,
+      "slippage_cost_pct": -10.5
+    }
+  ]
+}
