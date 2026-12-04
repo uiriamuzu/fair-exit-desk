@@ -15,4 +15,3 @@ Data: CoinGecko API (GeckoTerminal)
 - The loss includes market movement caused by other traders. These figures cannot isolate the seller's own slippage.
 - The link between each top-seller wallet and the reported incident remains unverified.
 - Most of the drained BONK treasury tokens were sold outside the pool shown here.
-- WhiteWhale's saved window includes 00:27 UTC on 20 January 2026, but the recorded trades may miss sells around that time.
