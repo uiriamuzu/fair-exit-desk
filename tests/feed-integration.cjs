@@ -213,6 +213,9 @@ async function run() {
     a.mint.toBase58(),
   );
   console.log("Healthy check", await check());
+  if(process.argv.includes('--live')){
+    await require('../scripts/open-live.cjs').openLive({conn,program,provider,payer,a,b,pool,config,feed,guard,demo});return;
+  }
   if (process.argv.includes("--auction")) {
     await require("./auction-integration.cjs").runAuction({
       conn,

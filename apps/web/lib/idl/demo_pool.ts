@@ -43,6 +43,51 @@ export type DemoPool = {
       ]
     },
     {
+      "name": "claimTestQuote",
+      "docs": [
+        "A test mint opts in by assigning mint authority to its faucet PDA."
+      ],
+      "discriminator": [
+        168,
+        53,
+        14,
+        104,
+        71,
+        39,
+        50,
+        28
+      ],
+      "accounts": [
+        {
+          "name": "judge",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "faucet"
+        },
+        {
+          "name": "receipt",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "createPool",
       "discriminator": [
         233,
@@ -163,6 +208,19 @@ export type DemoPool = {
   ],
   "accounts": [
     {
+      "name": "claimReceipt",
+      "discriminator": [
+        223,
+        233,
+        11,
+        229,
+        124,
+        165,
+        207,
+        28
+      ]
+    },
+    {
       "name": "config",
       "discriminator": [
         155,
@@ -210,6 +268,13 @@ export type DemoPool = {
     }
   ],
   "types": [
+    {
+      "name": "claimReceipt",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    },
     {
       "name": "config",
       "type": {

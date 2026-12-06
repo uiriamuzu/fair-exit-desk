@@ -9,3 +9,7 @@ target/
 .local/
 *.tsbuildinfo
 apps/web/next-env.d.ts
+
+apps/web/out/
+.vercel/
+apps/web/.api-parked/

@@ -129,3 +129,6 @@ export default function Certificate() {
     </>
   );
 }
+
+export function getStaticPaths(){return {paths:[],fallback:process.env.NEXT_PUBLIC_DESK_BASE_PATH?false:'blocking'}}
+export function getStaticProps(){return {props:{}}}

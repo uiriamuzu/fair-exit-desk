@@ -81,3 +81,7 @@ Use `pnpm demo --judge` after installing dependencies. A disposable signer creat
 ## Legacy bid limit
 
 The onchain commitment instruction admits up to 22 bidders. The browser shows the cap. The four-pool transaction measures 1,207 bytes at 22 bids and 1,240 at 23. Existing lots retain their settlement path.
+
+## Hosted demo
+
+**https://uiriamuzu.github.io/fair-exit-desk-demo/** serves a static devnet build of the desk with no API key. It links the settled lot `AbVhUN4Yt9aUqCrsqQ8wGXSTG58RAtsW14JNNWAFDbCc`, whose certificate verifies in the browser, and the live lot `8Kvv2PFXdpmtjyV1itgNqPn2R5inRT1toWEmpFAE2S13`, which accepts commitments until 16 December 2026 21:44 UTC. The demo pool upgrade added a once-per-wallet faucet claim of 100 test USDC. `node tests/feed-integration.cjs --devnet --live` opened the lot and verified a claim from an independent wallet ([claim](https://explorer.solana.com/tx/3do57kfCjUCskYUGUk5873iwKS9aH1uhsqaLjEkUddYHXoSoVBnLw4AxKPCBtWsRqz6DsgT7D3cpNVVhiAJHPmgy?cluster=devnet)). The same Playwright smoke test (`pnpm test:desk`) passed locally and against the hosted URL. It covered the recorded ANSEM report on a 390-pixel viewport, the explicit live-pricing error state, certificate verification, the live lot status and risk card, and the case evidence links. Live pricing of arbitrary mints needs the API host described in [DEPLOY.md](DEPLOY.md). The Vercel route requires the owner's login.

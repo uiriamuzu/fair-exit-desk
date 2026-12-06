@@ -1,4 +1,5 @@
 import { useState } from "react";
+import {lotHref,certificateHref} from "../lib/links";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAnchorWallet } from "@solana/wallet-adapter-react";
@@ -43,7 +44,7 @@ export default function Desk() {
         Number(commit),
         Number(reveal),
       );
-      await router.push("/lots/" + result.lot);
+      await router.push(lotHref(result.lot));
     } catch (e) {
       setErr(String(e));
     } finally {
@@ -60,6 +61,7 @@ export default function Desk() {
           auction on devnet.
         </p>
       </div>
+      <div className="actions demo-links"><Link href="/live">Join the live demo auction</Link><Link href={certificateHref("AbVhUN4Yt9aUqCrsqQ8wGXSTG58RAtsW14JNNWAFDbCc")}>Browse a settled auction</Link></div>
       <div className="layout">
         <div>
           <section className="panel">

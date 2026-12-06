@@ -5,6 +5,7 @@ const root = path.resolve(
   "../..",
 );
 export default {
+  ...(process.env.NEXT_PUBLIC_DESK_BASE_PATH?{output:'export',basePath:process.env.NEXT_PUBLIC_DESK_BASE_PATH,trailingSlash:true}:{}),
   allowedDevOrigins: ["127.0.0.1"],
   agentRules: false,
   // A cold mint lookup walks every pool page and can take several minutes.
@@ -20,6 +21,7 @@ export default {
     return config;
   },
   async rewrites() {
+    if(process.env.NEXT_PUBLIC_DESK_BASE_PATH)return [];
     return [
       {
         source: "/pricing/:path*",

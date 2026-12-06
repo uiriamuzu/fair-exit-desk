@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import {certificateHref} from "../../lib/links";
 import Link from "next/link";
 import { useAnchorWallet } from "@solana/wallet-adapter-react";
 import { EventParser } from "@coral-xyz/anchor";
@@ -8,6 +9,7 @@ import { getMint } from "@solana/spl-token";
 import {
   address,
   auction,
+  guard,
   connection,
   market,
   accountLink,
@@ -98,8 +100,11 @@ export default function Lot() {
     void Promise.all([
       market(address(mint)),
       getMint(connection, address(mint)),
+      connection.getSlot("confirmed"),
     ])
-      .then(([m, token]) => {
+      .then(async ([m, token, slot]) => {
+        const policy=await guard.account.config.fetch(m.config);
+        const age=slot-m.state.updatedSlot.toNumber();
         if (alive)
           setRisk(
             [
@@ -107,6 +112,9 @@ export default function Lot() {
                 (["ACTIVE", "THINNING", "DISTRESSED", "DEAD"][m.state.health] ??
                   "Missing"),
               "Band " + m.state.bandBps + " bps",
+              "Feed age " + age + " slots (" + (age>policy.maxStalenessSlots.toNumber()?"stale":"fresh") + ")",
+              "Pools observed " + m.state.poolCount,
+              "Depth at 1%, 2%, 5% slippage: " + m.state.depthTokens.map(q=>units(BigInt(q.toString()),token.decimals)).join(" / ")+" tokens",
               "Updated slot " + m.state.updatedSlot.toString(),
               "Mint authority " +
                 (token.mintAuthority?.toBase58() ?? "revoked"),
@@ -121,7 +129,7 @@ export default function Lot() {
     return () => {
       alive = false;
     };
-  }, [mint, phase]);
+  }, [mint, phase, s?.feedInputsHash.toString(), Math.floor(clock/30)]);
   useEffect(() => {
     if (phase !== "paused" || !id) return;
     let alive = true;
@@ -412,7 +420,7 @@ export default function Lot() {
                 )}
               </div>
               <p>
-                <Link href={"/certificate/" + id}>
+                <Link href={certificateHref(id)}>
                   View results & certificate →
                 </Link>
               </p>
@@ -423,3 +431,6 @@ export default function Lot() {
     </>
   );
 }
+
+export function getStaticPaths(){return {paths:[],fallback:process.env.NEXT_PUBLIC_DESK_BASE_PATH?false:'blocking'}}
+export function getStaticProps(){return {props:{}}}

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import {basePath} from "../lib/links";
 import path from "node:path";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -17,7 +18,7 @@ export default function Cases({ body }: { body: string }) {
         remarkPlugins={[remarkGfm]}
         components={{
           a: ({ children, ...props }) => (
-            <a {...props} href={"/api/case/" + props.href}>
+            <a {...props} href={(basePath?basePath+"/evidence/":"/api/case/")+props.href}>
               {children}
             </a>
           ),

@@ -37,6 +37,51 @@
       ]
     },
     {
+      "name": "claim_test_quote",
+      "docs": [
+        "A test mint opts in by assigning mint authority to its faucet PDA."
+      ],
+      "discriminator": [
+        168,
+        53,
+        14,
+        104,
+        71,
+        39,
+        50,
+        28
+      ],
+      "accounts": [
+        {
+          "name": "judge",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "faucet"
+        },
+        {
+          "name": "receipt",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "create_pool",
       "discriminator": [
         233,
@@ -157,6 +202,19 @@
   ],
   "accounts": [
     {
+      "name": "ClaimReceipt",
+      "discriminator": [
+        223,
+        233,
+        11,
+        229,
+        124,
+        165,
+        207,
+        28
+      ]
+    },
+    {
       "name": "Config",
       "discriminator": [
         155,
@@ -204,6 +262,13 @@
     }
   ],
   "types": [
+    {
+      "name": "ClaimReceipt",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    },
     {
       "name": "Config",
       "type": {

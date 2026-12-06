@@ -29,3 +29,7 @@ Scan Git history across every local ref with Gitleaks plus an exact comparison a
 Allow a freshly created demo base mint to sign for a feed pinned to its own canonical demo pool. Refreshes keep the initial onchain reference and reject out-of-band observations. A separate rule version distinguishes demo and keeper-managed feeds.
 
 Cap new commitments at 22. Serialize the actual clear instruction with four distinct pools, one signer and the browser compute budget to verify the 1,232-byte legacy transaction limit.
+
+Host the public demo as a static export on GitHub Pages because the workstation's Vercel CLI is not signed in and GitHub is. The static copy carries no API key: it shows the recorded ANSEM and BONK reports and states that live pricing needs the server API. Only the built `apps/web/out` is published, in a separate `fair-exit-desk-demo` repository; the source repository stays private until the owner chooses to publish it.
+
+Fund judge wallets in the hosted demo through a `claim_test_quote` instruction on the demo pool program. A mint opts in by assigning its mint authority to the `["faucet", mint]` PDA; each wallet can claim 100 test USDC once, enforced by a `["claim", mint, wallet]` receipt. The judge pays its own devnet fee and rent, so no operator signer is exposed.

@@ -95,6 +95,25 @@ pub mod demo_pool {
         }
         Ok(())
     }
+    /// A test mint opts in by assigning mint authority to its faucet PDA.
+    pub fn claim_test_quote(ctx: Context<ClaimQuote>) -> Result<()> {
+        let mint = ctx.accounts.mint.key();
+        let bump = [ctx.bumps.faucet];
+        let seeds: &[&[u8]] = &[b"faucet", mint.as_ref(), &bump];
+        token::mint_to(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.to_account_info(),
+                token::MintTo {
+                    mint: ctx.accounts.mint.to_account_info(),
+                    to: ctx.accounts.destination.to_account_info(),
+                    authority: ctx.accounts.faucet.to_account_info(),
+                },
+                &[seeds],
+            ),
+            100_000_000,
+        )?;
+        Ok(())
+    }
     pub fn call_guard<'info>(
         ctx: Context<'_, '_, '_, 'info, CallGuard<'info>>,
         mint: Pubkey,
@@ -121,6 +140,24 @@ pub struct DemoPool {
     pub base: u64,
     pub quote: u64,
     pub bump: u8,
+}
+#[account]
+pub struct ClaimReceipt {}
+#[derive(Accounts)]
+pub struct ClaimQuote<'info> {
+    #[account(mut)]
+    pub judge: Signer<'info>,
+    #[account(mut, constraint=mint.decimals==6)]
+    pub mint: Account<'info, Mint>,
+    /// CHECK: The SPL token program verifies the PDA is this mint's authority.
+    #[account(seeds=[b"faucet",mint.key().as_ref()],bump)]
+    pub faucet: UncheckedAccount<'info>,
+    #[account(init,payer=judge,space=8,seeds=[b"claim",mint.key().as_ref(),judge.key().as_ref()],bump)]
+    pub receipt: Account<'info, ClaimReceipt>,
+    #[account(mut,token::mint=mint,token::authority=judge)]
+    pub destination: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+    pub system_program: Program<'info, System>,
 }
 #[derive(Accounts)]
 pub struct CreatePool<'info> {

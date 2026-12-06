@@ -1,3 +1,4 @@
+import {basePath} from "../lib/links";
 import { useState } from "react";
 import type { report } from "@fair-exit/depth-engine";
 export type Pricing = ReturnType<typeof report>;
@@ -22,22 +23,26 @@ export function MarketPanel({
     [busy, setBusy] = useState(false),
     [err, setErr] = useState(""),
     [p, setP] = useState<Pricing | null>(null);
-  async function load() {
-    setBusy(true);
+  const [example,setExample]=useState(''),[shown,setShown]=useState(10);
+  async function load(sample?:'ansem'|'bonk') {
+    setBusy(true);setExample('');setShown(10);
     setErr("");
     setP(null);
     try {
+      if(basePath&&!sample)throw Error("Live pricing runs on the local API. Select a recorded mainnet example below.");
       const res = await fetch(
-        "/pricing/depth/" +
+        sample ? basePath+"/examples/"+sample+".json" : "/pricing/depth/" +
           encodeURIComponent(mint.trim()) +
           (qty ? "?amount=" + encodeURIComponent(qty) : ""),
       );
+      if(!res.ok)throw Error('Pricing service unavailable (HTTP '+res.status+'). You can open a recorded example below.');
       const d = await res.json();
       if (!res.ok) throw Error(d.message || d.error || "Pricing unavailable");
       setP(d);
+      if(sample){setExample(sample.toUpperCase());setMint(d.mint);setQty('')}
       onLoad?.(d);
     } catch (e) {
-      setErr(String(e));
+      setErr(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
@@ -78,6 +83,8 @@ export function MarketPanel({
           {busy ? "Reading pools…" : "Price the block"}
         </button>
       </form>
+      <div className="actions"><button type="button" disabled={busy} onClick={()=>load('ansem')}>Recorded ANSEM</button><button type="button" disabled={busy} onClick={()=>load('bonk')}>Recorded BONK</button></div>
+      {example&&<p role="status">Recorded {example} snapshot · {new Date(p!.asOf*1000).toUTCString()}</p>}
       {err && <p role="alert">{err}</p>}
       {p && (
         <>
@@ -98,7 +105,7 @@ export function MarketPanel({
           <details open>
             <summary>How we priced this</summary>
             <p>
-              {p.howWePricedThis.poolsFound} pools found ·{" "}
+              {p.coverage} · {p.howWePricedThis.pools.filter(x=>!x.reasons.length).length} admitted of {p.howWePricedThis.poolsFound} pools found ·{" "}
               {p.reserve.tokenAmount?.toLocaleString() ?? "Missing"} tokens ·{" "}
               {new Date(p.asOf * 1000).toUTCString()}
             </p>
@@ -107,7 +114,7 @@ export function MarketPanel({
                 <tr>
                   <th>Sell size</th>
                   <th>Pool proceeds</th>
-                  <th>Slippage</th>
+                  <th>Jupiter USD</th><th>Difference</th><th>Slippage</th>
                 </tr>
               </thead>
               <tbody>
@@ -125,6 +132,8 @@ export function MarketPanel({
                         />
                       )}
                     </td>
+                    <td>{usd(row.jupiter?.usdOut)}{row.jupiter?.reason&&<small>{row.jupiter.reason}</small>}</td>
+                    <td>{row.jupiter?.differencePct==null?'Missing':row.jupiter.differencePct.toFixed(2)+'%'} {row.jupiter?.flag&&<strong>Above 5%</strong>}</td>
                     <td>
                       {row.quote
                         ? row.quote.slippagePct.toFixed(2) + "%"
@@ -134,7 +143,7 @@ export function MarketPanel({
                 ))}
               </tbody>
             </table>
-            {p.howWePricedThis.pools.map((v) => (
+            {p.howWePricedThis.pools.slice(0,shown).map((v) => (
               <p key={v.address}>
                 <b>{v.name}</b> ·{" "}
                 {v.reasons.length ? v.reasons.join(" · ") : "Admitted"}
@@ -142,6 +151,7 @@ export function MarketPanel({
                 <code>{v.address}</code>
               </p>
             ))}
+            {shown<p.howWePricedThis.pools.length&&<button onClick={()=>setShown(shown+50)}>Show more pools</button>}
             <small>Inputs SHA-256</small>
             <code>{p.howWePricedThis.inputsHash}</code>
           </details>
@@ -149,10 +159,10 @@ export function MarketPanel({
             <summary>Risk & liquidity</summary>
             <p>
               Health {p.health ?? "Missing"} · Holder concentration (top ten){" "}
-              {p.holders?.distribution_percentage?.top_10 ?? "Missing"}% · Flags{" "}
+              {p.holders?.distribution_percentage?.top_10 == null?'Missing':p.holders.distribution_percentage.top_10+'%'} · Flags{" "}
               {p.flags.length ? p.flags.join(", ") : "None reported"}
             </p>
-            {p.howWePricedThis.pools.map((v) => (
+            {p.howWePricedThis.pools.slice(0,shown).map((v) => (
               <p key={v.address}>
                 <b>{v.name}</b> · Reserves {usd(v.evidence.reserveUsd)} · 24h
                 additions {usd(v.addedUsd)} · 24h removals {usd(v.removedUsd)} ·

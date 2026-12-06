@@ -305,3 +305,10 @@ summary:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+.demo-links { margin-bottom: 1.5rem; }
+.demo-links a, .actions a { display:inline-flex; align-items:center; min-height:44px; padding: .5rem .75rem; }
+.panel { min-width: 0; }
+.panel details { overflow-x:auto; }
+.panel td small { display:block; }
+@media (max-width: 600px) { .panel { padding: 1rem; } .metrics { grid-template-columns:1fr; } .panel table { font-size:.8rem; } }

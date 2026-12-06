@@ -13,7 +13,9 @@
     "test": "vitest run",
     "api": "tsx apps/api/src/server.ts",
     "keeper": "tsx apps/keeper/src/cli.ts",
-    "depth": "tsx apps/api/src/cli.ts"
+    "depth": "tsx apps/api/src/cli.ts",
+    "desk:export": "node scripts/export-web.mjs",
+    "test:desk": "node tests/static-desk.cjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
