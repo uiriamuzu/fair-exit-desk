@@ -42,7 +42,7 @@ export default function Lot() {
     id = typeof router.query.lot === "string" ? router.query.lot : "",
     wallet = useAnchorWallet();
   const [s, setS] = useState<LotData>(),
-    [risk, setRisk] = useState(""),
+    [risk, setRisk] = useState<string[][]>([]),
     [pauseSig, setPauseSig] = useState(""),
     [err, setErr] = useState(""),
     [sig, setSig] = useState(""),
@@ -106,25 +106,19 @@ export default function Lot() {
         const policy=await guard.account.config.fetch(m.config);
         const age=slot-m.state.updatedSlot.toNumber();
         if (alive)
-          setRisk(
-            [
-              "Feed " +
-                (["ACTIVE", "THINNING", "DISTRESSED", "DEAD"][m.state.health] ??
-                  "Missing"),
-              "Band " + m.state.bandBps + " bps",
-              "Feed age " + age + " slots (" + (age>policy.maxStalenessSlots.toNumber()?"stale":"fresh") + ")",
-              "Pools observed " + m.state.poolCount,
-              "Depth at 1%, 2%, 5% slippage: " + m.state.depthTokens.map(q=>units(BigInt(q.toString()),token.decimals)).join(" / ")+" tokens",
-              "Updated slot " + m.state.updatedSlot.toString(),
-              "Mint authority " +
-                (token.mintAuthority?.toBase58() ?? "revoked"),
-              "Freeze authority " +
-                (token.freezeAuthority?.toBase58() ?? "revoked"),
-            ].join(" · "),
-          );
+          setRisk([
+            ["Feed health", ["ACTIVE", "THINNING", "DISTRESSED", "DEAD"][m.state.health] ?? "Missing"],
+            ["Guard band", m.state.bandBps / 100 + "% around the feed reference"],
+            ["Feed age", age + " slots (" + (age > policy.maxStalenessSlots.toNumber() ? "stale: clearing will be refused until the keeper refreshes it" : "fresh") + ")"],
+            ["Pools observed", String(m.state.poolCount)],
+            ["Depth at 1% / 2% / 5% slippage", m.state.depthTokens.map((q) => units(BigInt(q.toString()), token.decimals)).join(" / ") + " tokens"],
+            ["Updated slot", m.state.updatedSlot.toString()],
+            ["Mint authority", token.mintAuthority?.toBase58() ?? "Revoked"],
+            ["Freeze authority", token.freezeAuthority?.toBase58() ?? "Revoked"],
+          ]);
       })
       .catch(() => {
-        if (alive) setRisk("Feed data missing");
+        if (alive) setRisk([["Feed", "Missing: the depth feed for this mint could not be read"]]);
       });
     return () => {
       alive = false;
@@ -249,13 +243,33 @@ export default function Lot() {
             <dd>{s.bidCount} / 22</dd>
           </dl>
           <h2>Pool risk</h2>
-          <p>{risk || "Reading feed…"}</p>
+          {risk.length ? (
+            <dl className="risk">
+              {risk.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>Pool dump value for the lot</dt>
+                <dd>{units(s.dumpValueHint.toString(), 6)} test USDC</dd>
+              </div>
+            </dl>
+          ) : (
+            <p role="status">Reading the depth feed…</p>
+          )}
           <p>
             Devnet liquidity history, LP removals, anomalous-trade share and
             holder concentration are unavailable for this test mint.
           </p>
           <small>Feed inputs SHA-256 at creation</small>
           <code>{hex(s.feedInputsHash)}</code>
+          <p>
+            <span className="source">Data: CoinGecko</span> · No CoinGecko
+            reference exists for this devnet test mint. Mainnet lots use
+            CoinGecko pool, trade and liquidity data in the feed inputs.
+          </p>
         </section>
         <section className="panel">
           <h2>Bidder desk</h2>

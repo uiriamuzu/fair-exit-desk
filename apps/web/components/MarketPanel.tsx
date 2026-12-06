@@ -1,5 +1,6 @@
 import {basePath} from "../lib/links";
 import { useState } from "react";
+import { DepthChart } from "./DepthChart";
 import type { report } from "@fair-exit/depth-engine";
 export type Pricing = ReturnType<typeof report>;
 export const ANSEM = "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump";
@@ -11,6 +12,9 @@ const usd = (n: number | null | undefined) =>
         currency: "USD",
         maximumFractionDigits: n < 1 ? 9 : 2,
       }).format(n);
+// Collapse per-pool error details so the summary counts group like reasons together.
+export const reasonGroup = (r: string) =>
+  r.replace(/^CoinGecko HTTP (\d+) for .*liquidity_events$/, "Liquidity history unavailable (CoinGecko HTTP $1)");
 export function MarketPanel({
   defaultMint = ANSEM,
   onLoad,
@@ -23,7 +27,18 @@ export function MarketPanel({
     [busy, setBusy] = useState(false),
     [err, setErr] = useState(""),
     [p, setP] = useState<Pricing | null>(null);
-  const [example,setExample]=useState(''),[shown,setShown]=useState(10);
+  const [example, setExample] = useState(""),
+    [shown, setShown] = useState(10);
+  const pools = p?.howWePricedThis.pools ?? [];
+  const admitted = pools.filter((v) => !v.reasons.length);
+  const excluded = pools
+    .filter((v) => v.reasons.length)
+    .sort((a, b) => (b.evidence.reserveUsd ?? 0) - (a.evidence.reserveUsd ?? 0));
+  const reasonCounts = Object.entries(
+    excluded
+      .flatMap((v) => v.reasons.map(reasonGroup))
+      .reduce<Record<string, number>>((m, r) => ((m[r] = (m[r] ?? 0) + 1), m), {}),
+  ).sort((a, b) => b[1] - a[1]);
   async function load(sample?:'ansem'|'bonk') {
     setBusy(true);setExample('');setShown(10);
     setErr("");
@@ -86,6 +101,17 @@ export function MarketPanel({
       <div className="actions"><button type="button" disabled={busy} onClick={()=>load('ansem')}>Recorded ANSEM</button><button type="button" disabled={busy} onClick={()=>load('bonk')}>Recorded BONK</button></div>
       {example&&<p role="status">Recorded {example} snapshot · {new Date(p!.asOf*1000).toUTCString()}</p>}
       {err && <p role="alert">{err}</p>}
+      {busy && (
+        <p role="status" className="skeleton">
+          Reading pools, vaults, ticks and Jupiter quotes. A cold lookup pages
+          through every pool and can take several minutes.
+        </p>
+      )}
+      {!p && !busy && !err && (
+        <p className="skeleton">
+          No report yet. Price a mint, or open a recorded mainnet example.
+        </p>
+      )}
       {p && (
         <>
           <div className="metrics">
@@ -109,6 +135,15 @@ export function MarketPanel({
               {p.reserve.tokenAmount?.toLocaleString() ?? "Missing"} tokens ·{" "}
               {new Date(p.asOf * 1000).toUTCString()}
             </p>
+            {p.coverage === "partial depth" && (
+              <p className="note">
+                <b>Partial depth.</b> Only admitted pools contribute to the
+                curve. Excluded liquidity is listed below with the reason for
+                each pool. Jupiter quotes the same token amount across all
+                routes it can reach.
+              </p>
+            )}
+            <DepthChart rows={p.curve} />
             <table>
               <thead>
                 <tr>
@@ -143,16 +178,45 @@ export function MarketPanel({
                 ))}
               </tbody>
             </table>
-            {p.howWePricedThis.pools.slice(0,shown).map((v) => (
+            <small className="source">
+              Pool data: CoinGecko · Onchain state: Solana mainnet · Route
+              quotes: Jupiter
+            </small>
+            <h3>Admitted pools ({admitted.length})</h3>
+            {admitted.length ? (
+              admitted.map((v) => (
+                <p key={v.address}>
+                  <b>{v.name}</b> · Reserves {usd(v.evidence.reserveUsd)}
+                  <br />
+                  <code>{v.address}</code>
+                </p>
+              ))
+            ) : (
+              <p>No pool passed admission. The curve is empty.</p>
+            )}
+            <h3>Rejected pools ({excluded.length})</h3>
+            <ul className="reasons">
+              {reasonCounts.map(([reason, n]) => (
+                <li key={reason}>
+                  <span>{reason}</span> <b>{n.toLocaleString()}</b>
+                </li>
+              ))}
+            </ul>
+            <p>Excluded liquidity, largest reported reserves first:</p>
+            {excluded.slice(0, shown).map((v) => (
               <p key={v.address}>
-                <b>{v.name}</b> ·{" "}
-                {v.reasons.length ? v.reasons.join(" · ") : "Admitted"}
+                <b>{v.name}</b> · Reserves {usd(v.evidence.reserveUsd)} ·{" "}
+                {v.reasons.map(reasonGroup).join(" · ")}
                 <br />
                 <code>{v.address}</code>
               </p>
             ))}
-            {shown<p.howWePricedThis.pools.length&&<button onClick={()=>setShown(shown+50)}>Show more pools</button>}
-            <small>Inputs SHA-256</small>
+            {shown < excluded.length && (
+              <button type="button" onClick={() => setShown(shown + 50)}>
+                Show more excluded pools ({(excluded.length - shown).toLocaleString()} left)
+              </button>
+            )}
+            <small className="hashlabel">Inputs SHA-256</small>
             <code>{p.howWePricedThis.inputsHash}</code>
           </details>
           <details>
@@ -162,7 +226,7 @@ export function MarketPanel({
               {p.holders?.distribution_percentage?.top_10 == null?'Missing':p.holders.distribution_percentage.top_10+'%'} · Flags{" "}
               {p.flags.length ? p.flags.join(", ") : "None reported"}
             </p>
-            {p.howWePricedThis.pools.slice(0,shown).map((v) => (
+            {admitted.map((v) => (
               <p key={v.address}>
                 <b>{v.name}</b> · Reserves {usd(v.evidence.reserveUsd)} · 24h
                 additions {usd(v.addedUsd)} · 24h removals {usd(v.removedUsd)} ·
@@ -173,6 +237,7 @@ export function MarketPanel({
               </p>
             ))}
             <p>Historical reserve snapshots are unavailable.</p>
+            <span className="source">Data: CoinGecko</span>
           </details>
         </>
       )}

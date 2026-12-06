@@ -46,6 +46,10 @@ async function run() {
     assert.ok(await page.getByText("Jupiter USD").count(), "Jupiter column");
     assert.ok(await page.getByText("Data: CoinGecko").count(), "CoinGecko attribution");
     assert.match(await page.locator("body").innerText(), /admitted of \d[\d,]* pools found/);
+    assert.ok(await page.getByText("Partial depth.").count(), "Partial depth label");
+    assert.ok(await page.getByRole("heading", { name: /Rejected pools \(\d+\)/ }).count(), "Rejected pool summary");
+    await page.locator("figure.depthchart rect").nth(2).focus();
+    assert.match(await page.locator(".chart-tip").innerText(), /\$100k sale · pools [\d.]+% · Jupiter [\d.]+%/);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(width <= 400, "No horizontal page overflow on a phone viewport (" + width + "px)");
     console.log("Recorded ANSEM report rendered on a 390px viewport");
@@ -65,7 +69,11 @@ async function run() {
     await page.getByRole("status").filter({ hasText: /Accepting commitments|closed/ }).waitFor({ timeout: 60000 });
     console.log("Live lot status:", await page.getByRole("status").innerText());
     await page.goto(base + "/view-lot/?lot=" + live.lot);
-    await page.getByText(/Feed age \d+ slots/).waitFor({ timeout: 60000 });
+    await page.getByText(/^\d+ slots \(/).waitFor({ timeout: 60000 });
+    for (const label of ["Feed health", "Guard band", "Depth at 1% / 2% / 5% slippage", "Mint authority", "Pool dump value for the lot"])
+      assert.ok(await page.getByText(label, { exact: true }).count(), "Risk card shows " + label);
+    const lotWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(lotWidth <= 400, "Lot page fits a phone viewport (" + lotWidth + "px)");
     console.log("Live lot risk card loaded");
     // Case studies and their evidence files.
     await page.goto(base + "/cases/");

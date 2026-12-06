@@ -312,3 +312,29 @@ summary:focus-visible {
 .panel details { overflow-x:auto; }
 .panel td small { display:block; }
 @media (max-width: 600px) { .panel { padding: 1rem; } .metrics { grid-template-columns:1fr; } .panel table { font-size:.8rem; } }
+.depthchart { margin: 12px 0 18px; }
+.depthchart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 14px; margin-bottom: 6px; }
+.depthchart .legend { display: flex; gap: 14px; font-size: 13px; color: #45534b; }
+.depthchart .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.depthchart svg[role="img"] { width: 100%; height: auto; display: block; }
+.depthchart .tick { font: 11px "IBM Plex Mono", monospace; fill: #6a7a6c; }
+.depthchart .direct { font: 12px "Inter", "Segoe UI", sans-serif; fill: #202c27; }
+.depthchart rect:focus { outline: none; }
+.chart-tip { font-size: 13px; color: #45534b; min-height: 2.6em; margin: 4px 0 0; }
+.note { background: #f6f3df; border-left: 3px solid #b89a2b; padding: 8px 12px; font-size: 14px; }
+.reasons { list-style: none; padding: 0; margin: 0 0 12px; font-size: 14px; }
+.reasons li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid #e3e6dc; }
+.panel code { overflow-wrap: anywhere; }
+h3 { font-size: 16px; margin: 18px 0 8px; }
+.skeleton { color: #6a7a6c; font-style: italic; }
+dl.risk { display: grid; gap: 0; margin: 0 0 12px; font-size: 14px; }
+dl.risk > div { display: grid; grid-template-columns: minmax(120px, 40%) 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px solid #e3e6dc; }
+dl.risk dt { color: #506153; font-weight: 600; }
+dl.risk dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { dl.risk > div { grid-template-columns: 1fr; gap: 2px; } }
+.cases table { display: block; overflow-x: auto; max-width: 100%; }
+.panel details p { overflow-wrap: anywhere; }
+.hashlabel { display: block; margin-top: 14px; }
+.depthchart figcaption { padding-right: 4px; }
+.reasons span { overflow-wrap: anywhere; min-width: 0; }
+details .source { white-space: normal; display: block; }
