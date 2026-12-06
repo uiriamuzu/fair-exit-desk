@@ -1,3 +1,4 @@
+import { Attribution } from "../../components/Attribution";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import {
@@ -91,7 +92,7 @@ export default function Certificate() {
         </p>
         <p>
           CoinGecko reference for this devnet mint: missing.{" "}
-          <span className="source">Data: CoinGecko</span>
+          <Attribution />
         </p>
         <p>
           <a href={accountLink(id)}>Onchain lot & report hash ↗</a>

@@ -1,3 +1,4 @@
+import { Attribution } from "./Attribution";
 import {basePath} from "../lib/links";
 import { useState } from "react";
 import { DepthChart } from "./DepthChart";
@@ -69,7 +70,7 @@ export function MarketPanel({
           <small>Mainnet · USD</small>
           <h2>Depth & reserve</h2>
         </div>
-        <span className="source">Data: CoinGecko</span>
+        <Attribution />
       </div>
       <form
         onSubmit={(e) => {
@@ -116,15 +117,26 @@ export function MarketPanel({
         <>
           <div className="metrics">
             <div>
-              <small>Pool proceeds</small>
-              <strong>{usd(p.reserve.dumpValueUsd)}</strong>
+              <small>If you sold it all now</small>
+              <strong>{usd(p.reserve.best?.usd ?? p.reserve.dumpValueUsd)}</strong>
+              <small>
+                {p.reserve.best?.source === "jupiter"
+                  ? "Best route via Jupiter"
+                  : "Vetted pools"}
+                {p.reserve.tokenAmount != null &&
+                  p.referenceUsd != null &&
+                  p.reserve.best?.usd != null &&
+                  " · " +
+                    (100 - (100 * p.reserve.best.usd) / (p.reserve.tokenAmount * p.referenceUsd)).toFixed(1) +
+                    "% below market value"}
+              </small>
             </div>
             <div>
               <small>Reference per token</small>
               <strong>{usd(p.referenceUsd)}</strong>
             </div>
             <div>
-              <small>Suggested reserve</small>
+              <small>Auction reserve (beat the best route)</small>
               <strong>{usd(p.reserve.suggestedUsd)}</strong>
             </div>
           </div>
@@ -135,21 +147,28 @@ export function MarketPanel({
               {p.reserve.tokenAmount?.toLocaleString() ?? "Missing"} tokens ·{" "}
               {new Date(p.asOf * 1000).toUTCString()}
             </p>
-            {p.coverage === "partial depth" && (
-              <p className="note">
-                <b>Partial depth.</b> Only admitted pools contribute to the
-                curve. Excluded liquidity is listed below with the reason for
-                each pool. Jupiter quotes the same token amount across all
-                routes it can reach.
-              </p>
-            )}
+            <p className="note">
+              <b>Two numbers, one truth.</b> Jupiter quotes the exact token
+              amount across every route it can reach, which is what a seller
+              would really get by dumping. Our vetted-pool model prices only
+              pools that passed the risk checks below, read from onchain
+              ticks, bins and vaults.{" "}
+              {p.reserve.best?.vettedSharePct != null &&
+                `Vetted pools explain ${p.reserve.best.vettedSharePct.toFixed(0)}% of the best route for this lot.`}{" "}
+              The rest comes from venues we exclude or cannot model (
+              {p.coverage}).
+              {p.howWePricedThis.scan?.truncated &&
+                ` Scanned the top ${p.howWePricedThis.pools.length} pools by CoinGecko's 24h volume and liquidity ranking.`}
+            </p>
             <DepthChart rows={p.curve} />
             <table>
               <thead>
                 <tr>
                   <th>Sell size</th>
-                  <th>Pool proceeds</th>
-                  <th>Jupiter USD</th><th>Difference</th><th>Slippage</th>
+                  <th>Best route</th>
+                  <th>Vetted pools</th>
+                  <th>Vetted share</th>
+                  <th>Lost to slippage</th>
                 </tr>
               </thead>
               <tbody>
@@ -157,30 +176,35 @@ export function MarketPanel({
                   <tr key={row.sizeUsd}>
                     <td>{usd(row.sizeUsd)}</td>
                     <td>
-                      {usd(row.quote?.usdOut)}
-                      {row.quote && (
+                      {usd(row.best?.usd ?? row.jupiter?.usdOut)}
+                      {row.best?.usd != null && (
                         <meter
                           aria-label="Proceeds as fraction of nominal sale"
                           min={0}
                           max={1}
-                          value={row.quote.usdOut / row.sizeUsd}
+                          value={row.best.usd / row.sizeUsd}
                         />
                       )}
+                      {row.jupiter?.reason && <small>Jupiter: {row.jupiter.reason}</small>}
                     </td>
-                    <td>{usd(row.jupiter?.usdOut)}{row.jupiter?.reason&&<small>{row.jupiter.reason}</small>}</td>
-                    <td>{row.jupiter?.differencePct==null?'Missing':row.jupiter.differencePct.toFixed(2)+'%'} {row.jupiter?.flag&&<strong>Above 5%</strong>}</td>
+                    <td>{usd(row.quote?.usdOut)}</td>
                     <td>
-                      {row.quote
-                        ? row.quote.slippagePct.toFixed(2) + "%"
+                      {row.best?.vettedSharePct == null
+                        ? "Missing"
+                        : row.best.vettedSharePct.toFixed(0) + "%"}
+                    </td>
+                    <td>
+                      {row.best?.usd != null
+                        ? (100 * (1 - row.best.usd / row.sizeUsd)).toFixed(1) + "%"
                         : "Missing"}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <small className="source">
-              Pool data: CoinGecko · Onchain state: Solana mainnet · Route
-              quotes: Jupiter
+            <small>
+              <Attribution /> · Onchain state: Solana mainnet · Route quotes:
+              Jupiter
             </small>
             <h3>Admitted pools ({admitted.length})</h3>
             {admitted.length ? (
@@ -237,7 +261,7 @@ export function MarketPanel({
               </p>
             ))}
             <p>Historical reserve snapshots are unavailable.</p>
-            <span className="source">Data: CoinGecko</span>
+            <Attribution />
           </details>
         </>
       )}

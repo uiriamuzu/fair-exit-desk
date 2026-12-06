@@ -1,3 +1,4 @@
+import { Attribution } from "../components/Attribution";
 import { readFile } from "node:fs/promises";
 import {basePath} from "../lib/links";
 import path from "node:path";
@@ -13,7 +14,7 @@ export async function getStaticProps() {
 export default function Cases({ body }: { body: string }) {
   return (
     <article className="panel cases">
-      <span className="source">Data: CoinGecko</span>
+      <Attribution />
       <Markdown
         remarkPlugins={[remarkGfm]}
         components={{

@@ -1,5 +1,7 @@
 export const rules = {
-  version: 2,
+  version: 3,
+  // Top 100 pools by CoinGecko's 24h volume and liquidity ranking.
+  maxPoolPages: 5,
   minAgeHours: 24,
   minScore: 35,
   maxReserveVolume: 100,

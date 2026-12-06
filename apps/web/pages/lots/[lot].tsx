@@ -1,3 +1,4 @@
+import { Attribution } from "../../components/Attribution";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import {certificateHref} from "../../lib/links";
@@ -266,7 +267,7 @@ export default function Lot() {
           <small>Feed inputs SHA-256 at creation</small>
           <code>{hex(s.feedInputsHash)}</code>
           <p>
-            <span className="source">Data: CoinGecko</span> · No CoinGecko
+            <Attribution /> · No CoinGecko
             reference exists for this devnet test mint. Mainnet lots use
             CoinGecko pool, trade and liquidity data in the feed inputs.
           </p>

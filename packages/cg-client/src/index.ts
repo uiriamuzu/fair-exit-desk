@@ -141,36 +141,42 @@ export class CoinGecko {
       throw new Error("Unsupported case query");
     return this.get(path, z.unknown(), params);
   }
-  async tokenPools(mint: string) {
+  // Pages arrive ranked by 24h volume and liquidity, so the first pages hold the
+  // executable depth. `maxPages` bounds a lookup; `truncated` says more pages exist.
+  async tokenPools(mint: string, maxPages = Infinity) {
     const pools = new Map<string, Pool>();
     const readPage = (page: number) =>
       this.get(
         network + "tokens/" + addr(mint) + "/pools",
         z.object({ data: z.array(pool) }),
-        { page },
+        { page, sort: "h24_volume_usd_liquidity_desc" },
       );
-    let page = 1;
+    let page = 1,
+      read = 0,
+      truncated = false;
     while (true) {
-      const pages =
-        page === 1
-          ? [await readPage(page)]
-          : await Promise.all([
-              readPage(page),
-              readPage(page + 1),
-              readPage(page + 2),
-            ]);
+      const count = page === 1 ? 1 : Math.min(3, maxPages - page + 1);
+      const pages = await Promise.all(
+        Array.from({ length: count }, (_, i) => readPage(page + i)),
+      );
+      read += count;
       const size = pools.size;
       for (const { data } of pages)
         for (const item of data) pools.set(item.attributes.address, item);
       if (pages.some((p) => p.data.length === 0)) break;
       if (pools.size === size) throw new Error("Repeated token pools page");
       page += pages.length;
+      if (page > maxPages) {
+        truncated = true;
+        break;
+      }
     }
-    return [...pools.values()].filter((p) =>
+    const found = [...pools.values()].filter((p) =>
       [p.relationships.base_token, p.relationships.quote_token].some(
         (r) => r.data.id === "solana_" + mint,
       ),
     );
+    return Object.assign(found, { truncated, pagesRead: read });
   }
   async poolInfo(address: string) {
     return (

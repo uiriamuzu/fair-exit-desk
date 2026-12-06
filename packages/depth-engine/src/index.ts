@@ -52,8 +52,13 @@ export function classify(
 }
 type Market = Pick<
   CoinGecko,
-  "tokenPools" | "trades" | "tokenInfo" | "ohlcv" | "liquidityEvents"
->;
+  "trades" | "tokenInfo" | "ohlcv" | "liquidityEvents"
+> & {
+  tokenPools(
+    mint: string,
+    maxPages?: number,
+  ): Promise<Pool[] & { truncated?: boolean; pagesRead?: number }>;
+};
 type Decision = {
   address: string;
   name: string;
@@ -92,7 +97,7 @@ export class DepthEngine {
   async snapshot(mint: string) {
     const now = this.now();
     const [all, info] = await Promise.all([
-      this.market.tokenPools(mint),
+      this.market.tokenPools(mint, rules.maxPoolPages),
       this.market.tokenInfo(mint),
     ]);
     const actual = all.filter((p) =>
@@ -329,11 +334,17 @@ export class DepthEngine {
         ? usdcPool.attributes.base_token_price_usd
         : usdcPool.attributes.quote_token_price_usd
       : null;
-    const inputs = { mint, asOf: now, rules, pools, info, reference };
+    const scan = {
+      pagesRead: all.pagesRead ?? null,
+      maxPages: rules.maxPoolPages,
+      truncated: all.truncated ?? false,
+    };
+    const inputs = { mint, asOf: now, rules, pools, info, reference, scan };
     return {
       mint,
       asOf: now,
       pools,
+      scan,
       flags,
       info,
       reference,
@@ -364,6 +375,41 @@ export interface CrossCheck {
   flag: boolean | null;
   reason: string | null;
 }
+export interface BestRoute {
+  usd: number | null;
+  source: "jupiter" | "vetted pools" | null;
+  // Share of the best route that the vetted pool model explains (0-100).
+  vettedSharePct: number | null;
+}
+// The seller's real alternative to an auction is the best executable route right now.
+// Jupiter aggregates every routable venue; the vetted-pool model explains how much of
+// that route comes from pools that passed our risk checks.
+export function bestRoute(modelUsd: number | null | undefined, jupiter: CrossCheck | null): BestRoute {
+  const j = jupiter?.usdOut ?? null,
+    m = modelUsd ?? null;
+  if (j === null && m === null) return { usd: null, source: null, vettedSharePct: null };
+  const usd = Math.max(j ?? -Infinity, m ?? -Infinity);
+  return {
+    usd,
+    source: j !== null && j >= (m ?? -Infinity) ? "jupiter" : "vetted pools",
+    vettedSharePct: j && m !== null ? Math.min(100, (100 * m) / j) : null,
+  };
+}
+// Fill Jupiter checks into a report and derive the best route and reserve from them.
+export function anchor<R extends ReturnType<typeof report>>(
+  r: R,
+  checks: { curve: (CrossCheck | null)[]; lot: CrossCheck | null },
+): R {
+  r.curve.forEach((row, i) => {
+    row.jupiter = checks.curve[i] ?? null;
+    row.best = bestRoute(row.quote?.usdOut, row.jupiter);
+  });
+  r.reserve.jupiter = checks.lot;
+  r.reserve.best = bestRoute(r.reserve.dumpValueUsd, checks.lot);
+  if (r.reserve.best.usd !== null)
+    r.reserve.suggestedUsd = Math.max(rules.reserveFloorUsd, r.reserve.best.usd);
+  return r;
+}
 export function report(
   s: Awaited<ReturnType<DepthEngine["snapshot"]>>,
   amount?: number,
@@ -377,15 +423,16 @@ export function report(
       ? snapshot.decimalsA
       : snapshot.decimalsB
     : null;
+  const toAtoms = (qty: number | null) =>
+    qty !== null && qty > 0 && qty < 1e21 && decimals !== null
+      ? qty
+          .toFixed(decimals)
+          .replace(".", "")
+          .replace(/^0+(?=\d)/, "")
+      : null;
   const curve = sizes.map((sizeUsd) => {
     const qty = referenceUsd ? sizeUsd / referenceUsd : null;
-    const atoms =
-      qty !== null && qty < 1e21 && decimals !== null
-        ? qty
-            .toFixed(decimals)
-            .replace(".", "")
-            .replace(/^0+(?=\d)/, "")
-        : null;
+    const atoms = toAtoms(qty);
     const q =
       qty !== null
         ? split(
@@ -397,6 +444,7 @@ export function report(
       sizeUsd,
       atoms,
       jupiter: null as CrossCheck | null,
+      best: null as BestRoute | null,
       quote: q ? { ...q, slippagePct: 100 * (1 - q.usdOut / sizeUsd) } : null,
     };
   });
@@ -413,7 +461,7 @@ export function report(
   return {
     mint: s.mint,
     asOf: s.asOf,
-    attribution: "Data: CoinGecko",
+    attribution: "Data provided by CoinGecko",
     coverage:
       excludedLiquidity.length || venues.some((v) => v.segments)
         ? "partial depth"
@@ -428,6 +476,9 @@ export function report(
     curve,
     reserve: {
       tokenAmount: qty,
+      atoms: toAtoms(qty),
+      jupiter: null as CrossCheck | null,
+      best: null as BestRoute | null,
       dumpValueUsd: quote?.usdOut ?? null,
       suggestedUsd: quote
         ? Math.max(rules.reserveFloorUsd, quote.usdOut)
@@ -435,6 +486,7 @@ export function report(
     },
     howWePricedThis: {
       poolsFound: s.pools.length,
+      scan: s.scan,
       pools: s.pools,
       curve,
       inputsHash: s.inputsHash,

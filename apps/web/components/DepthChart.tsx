@@ -6,8 +6,8 @@ type Row = {
 };
 // Share of the nominal sale each route returns, per size bucket. One axis (0-100%).
 const SERIES = [
-  { key: "pool", label: "Admitted pools", color: "#257de0", dash: undefined },
-  { key: "jup", label: "Jupiter route", color: "#f47230", dash: "5 4" },
+  { key: "pool", label: "Vetted pools", color: "#257de0", dash: undefined },
+  { key: "jup", label: "Jupiter best route", color: "#f47230", dash: "5 4" },
 ] as const;
 const W = 560, H = 230, L = 44, R = 96, T = 14, B = 34;
 const money = (n: number) =>
@@ -64,7 +64,7 @@ export function DepthChart({ rows }: { rows: Row[] }) {
             })}
             {value(rows[last], s.key) != null && (
               <text x={x(last) + 10} y={y(value(rows[last], s.key)!) + (s.key === "pool" ? 14 : -6)} className="direct">
-                {s.label.split(" ")[0]} {pct(value(rows[last], s.key))}
+                {s.key === "pool" ? "Vetted" : "Jupiter"} {pct(value(rows[last], s.key))}
               </text>
             )}
           </g>
@@ -78,9 +78,9 @@ export function DepthChart({ rows }: { rows: Row[] }) {
       </svg>
       <p className="chart-tip" aria-live="polite">
         {hover == null
-          ? "Hover or focus a size for both values. A gap above 5% means the admitted pools miss routes Jupiter can reach."
+          ? "Hover or focus a size for both values. The gap is liquidity in venues we exclude or cannot model."
           : `${money(rows[hover].sizeUsd)} sale · pools ${pct(value(rows[hover], "pool"))} · Jupiter ${pct(value(rows[hover], "jup"))}` +
-            (rows[hover].jupiter?.flag ? " · disagreement above 5%" : "")}
+            ""}
       </p>
     </figure>
   );

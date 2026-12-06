@@ -5,7 +5,7 @@ import { config } from "dotenv";
 import { fileURLToPath } from "node:url";
 import { CoinGecko } from "@fair-exit/cg-client";
 import { PoolReader } from "@fair-exit/pool-reader";
-import { DepthEngine, report } from "@fair-exit/depth-engine";
+import { DepthEngine, report, anchor } from "@fair-exit/depth-engine";
 
 export function createApi() {
   config({
@@ -55,14 +55,13 @@ export function createApi() {
             coverage: output.healthCoverage,
             attribution: output.attribution,
           };
-        for (const row of output.curve)
-          row.jupiter = await crossCheck(
-            mint,
-            row.atoms,
-            row.quote?.usdOut ?? null,
-            snapshot.usdcUsd,
-          );
-        return output;
+        const check = (atoms: string | null, model: number | null | undefined) =>
+          crossCheck(mint, atoms, model ?? null, snapshot.usdcUsd);
+        const [curve, lot] = await Promise.all([
+          Promise.all(output.curve.map((row) => check(row.atoms, row.quote?.usdOut))),
+          check(output.reserve.atoms, output.reserve.dumpValueUsd),
+        ]);
+        return anchor(output, { curve, lot });
       },
     );
   }
