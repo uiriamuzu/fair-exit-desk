@@ -23,3 +23,5 @@
 - Scope the secret-scan exceptions to the three original case-file fingerprints. Each matched value is a public token mint.
 
 Use the largest two concentrated venues by reported reserves after basic admission filters, bound RPC reads to 12 directional arrays and exclude missing risk evidence. Compare identical token atoms against Jupiter and flag absolute disagreement above 5% of Jupiter USD proceeds.
+
+Scan Git history across every local ref with Gitleaks plus an exact comparison against the local API key and cryptographic validation of 64-byte Solana keypair arrays. Report only object IDs and paths for findings.

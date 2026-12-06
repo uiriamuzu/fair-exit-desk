@@ -69,3 +69,7 @@ Data: CoinGecko. Jupiter supplies the independent exact-input USDC quote. USD co
 | BONK | $1,000,000 | $14,140.56 | $91,012.25 | 84.46% | Yes |
 
 ANSEM admitted 2 of 2734 pools. BONK admitted 4 of 3474 pools. The API and CLI list every excluded address, its reported reserve and the reason. The two largest otherwise eligible concentrated pools per mint receive up to 12 directional arrays each. Missing 24-hour removal evidence excludes a pool even when its ticks or bins can be decoded. A large disagreement means the admitted curve omits executable routes. It is unsafe to interpret the estimate as the best market-wide exit.
+
+## Secret history audit
+
+The all-ref Gitleaks scan found zero leaks. A separate scan of historical blobs found no copy of the configured CoinGecko key, valid Solana CLI keypair array, tracked .env or .local file. Git ignores both paths. Reproduce with `node scripts/audit-history.mjs` and `gitleaks detect --log-opts=--all --redact`. The three existing fingerprint exceptions are public mint identifiers from the case evidence.
