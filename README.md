@@ -110,7 +110,7 @@ For devnet, use Agave 4.4.2 and cargo-build-sbf 4.6.0 on PATH in WSL. Run `bash 
 
 ## Auction program
 
-`fair_exit` escrows base tokens in a lot PDA and quote deposits in a separate SPL vault. Each of up to 32 bidders commits a SHA-256 digest of the little-endian u64 price, little-endian u64 quantity in token atoms, 32-byte salt, and bidder public key. Identical prices fill in commitment order. Every winning bid pays the lowest filled price. The seller can collect proceeds independently of when bidders claim.
+`fair_exit` escrows base tokens in a lot PDA and quote deposits in a separate SPL vault. Each of up to 22 bidders commits a SHA-256 digest of the little-endian u64 price, little-endian u64 quantity in token atoms, 32-byte salt, and bidder public key. Identical prices fill in commitment order. Every winning bid pays the lowest filled price. The seller can collect proceeds independently of when bidders claim.
 
 The guard checks the live pool at creation and clearing. A failed risk check during the auction pauses the lot. The five-bid integration run exercises partial allocation, pause and resume, wrong salt, insufficient deposit, below-reserve cancellation, forfeiture, and protection against double settlement. Run `anchor test` locally or `node tests/feed-integration.cjs --devnet --auction` against the deployed programs with the project keeper.
 
@@ -128,7 +128,7 @@ Add adaptive Whirlpool and Raydium fees, Raydium limit orders and bonding-curve 
 
 The current onchain constant-product reader supports the demo pool. Supporting third-party constant-product markets onchain will require passing their SPL vault and fee accounts to the guard. The off-chain engine already reads those accounts. The devnet pool uses a separate demo health policy based on funded reserves and the absence of an LP withdrawal instruction.
 
-The web client uses a legacy transaction to clear bids. Very large sets need address lookup tables to fit the transaction packet. Devnet test mints lack CoinGecko market history. Run `pnpm api` and `pnpm web` in separate terminals to use the desk at http://localhost:3000. The case table, lot results and certificate can be viewed without connecting a wallet.
+Each new lot accepts 22 bids. With a fee payer, four feed pools and the compute-limit instruction, the legacy clear serializes to 1,207 bytes. Bid 23 would require 1,240 bytes against a 1,232-byte packet limit. Run `node scripts/clear-size.cjs` to reproduce. Devnet test mints lack CoinGecko market history. Run `pnpm api` and `pnpm web` in separate terminals to use the desk at http://localhost:3000. The case table, lot results and certificate can be viewed without connecting a wallet.
 
 ## Mainnet depth cross-check
 

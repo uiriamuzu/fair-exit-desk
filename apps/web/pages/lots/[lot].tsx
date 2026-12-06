@@ -238,7 +238,7 @@ export default function Lot() {
             <dt>Unrevealed deposit penalty</dt>
             <dd>{s.forfeitBps / 100}%</dd>
             <dt>Bidders</dt>
-            <dd>{s.bidCount} / 32</dd>
+            <dd>{s.bidCount} / 22</dd>
           </dl>
           <h2>Pool risk</h2>
           <p>{risk || "Reading feed…"}</p>

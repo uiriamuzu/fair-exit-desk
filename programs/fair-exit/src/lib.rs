@@ -1,6 +1,8 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 use depth_feed::{program::DepthFeed, Config, TokenFeed};
+/// Largest legacy clear with four pool accounts and the compute-limit instruction.
+pub const MAX_BIDS:u8=22;
 mod state;
 pub use state::*;
 mod contexts;
@@ -76,7 +78,7 @@ pub mod fair_exit {
             lot.state == Phase::Open && Clock::get()?.unix_timestamp < lot.commit_end_ts,
             Fail::Phase
         );
-        require!(deposit > 0 && lot.bid_count < 32, Fail::BidLimit);
+        require!(deposit > 0 && lot.bid_count < MAX_BIDS, Fail::BidLimit);
         send(
             &a.token_program,
             &a.source,

@@ -77,3 +77,7 @@ The all-ref Gitleaks scan found zero leaks. A separate scan of historical blobs 
 ## Judge mode
 
 Use `pnpm demo --judge` after installing dependencies. A disposable signer creates both mints and a scoped demo feed with a pinned reference. The public faucet declined the first automated request. The retry path retained the destination wallet, and it received devnet SOL separately for integration testing. The final clone run below records settlement verification.
+
+## Legacy bid limit
+
+The onchain commitment instruction admits up to 22 bidders. The browser shows the cap. The four-pool transaction measures 1,207 bytes at 22 bids and 1,240 at 23. Existing lots retain their settlement path.

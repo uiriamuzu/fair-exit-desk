@@ -27,3 +27,5 @@ Use the largest two concentrated venues by reported reserves after basic admissi
 Scan Git history across every local ref with Gitleaks plus an exact comparison against the local API key and cryptographic validation of 64-byte Solana keypair arrays. Report only object IDs and paths for findings.
 
 Allow a freshly created demo base mint to sign for a feed pinned to its own canonical demo pool. Refreshes keep the initial onchain reference and reject out-of-band observations. A separate rule version distinguishes demo and keeper-managed feeds.
+
+Cap new commitments at 22. Serialize the actual clear instruction with four distinct pools, one signer and the browser compute budget to verify the 1,232-byte legacy transaction limit.
