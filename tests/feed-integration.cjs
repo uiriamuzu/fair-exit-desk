@@ -20,7 +20,8 @@ const rpc = devnet
   ? "https://api.devnet.solana.com"
   : process.env.ANCHOR_PROVIDER_URL || "http://127.0.0.1:8899";
 const commitment = "confirmed";
-const payer = Keypair.fromSecretKey(
+const judge = process.argv.includes('--judge');
+const payer = judge ? require('../scripts/judge.cjs').judgeWallet() : Keypair.fromSecretKey(
   Uint8Array.from(
     JSON.parse(
       fs.readFileSync(
@@ -52,7 +53,8 @@ const pda = (id, ...seeds) =>
   )[0];
 const readonly = (pubkey) => ({ pubkey, isWritable: false, isSigner: false });
 async function run() {
-  if (devnet) {
+  if (judge && devnet) await require('../scripts/judge.cjs').fundJudge(conn,payer.publicKey);
+  if (devnet && !judge) {
     const existing = await guard.account.config.fetchNullable(
       pda(guard.programId, "config"),
     );
@@ -69,13 +71,14 @@ async function run() {
       "Use local validator for the integration suite",
     );
   const createAsset = async () => {
+    const mintKey = Keypair.generate();
     const mint = await createMint(
       conn,
       payer,
       payer.publicKey,
       null,
       6,
-      undefined,
+      mintKey,
       { commitment },
     );
     const ata = await getOrCreateAssociatedTokenAccount(
@@ -89,7 +92,7 @@ async function run() {
     await mintTo(conn, payer, mint, ata.address, payer, 100000000000n, [], {
       commitment,
     });
-    return { mint, ata: ata.address };
+    return { mint, mintKey, ata: ata.address };
   };
   const a = await createAsset(),
     b = await createAsset();
@@ -151,7 +154,7 @@ async function run() {
       )
       .digest(),
   ];
-  const publish = (health = 0) =>
+  const publish = (health = 0) => judge ? guard.methods.refreshDemoFeed(b.mint).accountsStrict({payer:payer.publicKey,mint:a.mint,pool,feed,systemProgram:SystemProgram.programId}).signers([a.mintKey]).rpc() :
     guard.methods
       .upsertFeed({
         mint: a.mint,
@@ -181,7 +184,7 @@ async function run() {
       .remainingAccounts([readonly(account)])
       .rpc();
   let update;
-  if (devnet) {
+  if (devnet && !judge) {
     const { execFileSync } = require("node:child_process");
     const output = execFileSync(
       process.execPath,
@@ -261,7 +264,7 @@ async function run() {
   }
   console.log("Depth feed integration passed on", rpc);
 }
-run().catch((err) => {
+run().then(()=>{if(judge)require('../scripts/judge.cjs').archiveJudge(payer)}).catch((err) => {
   console.error(err.message);
   process.exitCode = 1;
 });

@@ -115,6 +115,50 @@ export type DepthFeed = {
       "returns": "bool"
     },
     {
+      "name": "refreshDemoFeed",
+      "docs": [
+        "The freshly generated base mint signs for its own devnet fixture. The",
+        "demo pool and initial reference are pinned for subsequent refreshes."
+      ],
+      "discriminator": [
+        176,
+        8,
+        104,
+        191,
+        114,
+        228,
+        10,
+        115
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint",
+          "signer": true
+        },
+        {
+          "name": "pool"
+        },
+        {
+          "name": "feed",
+          "writable": true
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "quoteMint",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "upsertFeed",
       "discriminator": [
         85,

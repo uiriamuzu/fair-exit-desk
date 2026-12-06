@@ -73,3 +73,7 @@ ANSEM admitted 2 of 2734 pools. BONK admitted 4 of 3474 pools. The API and CLI l
 ## Secret history audit
 
 The all-ref Gitleaks scan found zero leaks. A separate scan of historical blobs found no copy of the configured CoinGecko key, valid Solana CLI keypair array, tracked .env or .local file. Git ignores both paths. Reproduce with `node scripts/audit-history.mjs` and `gitleaks detect --log-opts=--all --redact`. The three existing fingerprint exceptions are public mint identifiers from the case evidence.
+
+## Judge mode
+
+Use `pnpm demo --judge` after installing dependencies. A disposable signer creates both mints and a scoped demo feed with a pinned reference. The public faucet declined the first automated request. The retry path retained the destination wallet, and it received devnet SOL separately for integration testing. The final clone run below records settlement verification.

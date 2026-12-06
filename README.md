@@ -4,14 +4,15 @@ A large holder can use Fair-Exit Desk to compare a direct pool sale with a seale
 
 ## Judge quickstart
 
-Use Node 20.19+ and pnpm 10.32.1 from a fresh clone. This deployment's feed accepts writes from project keeper `AZic3wAPx1QA6sQBE6xUJiGk8CXhbQKkqCrkSh8obcrt`. On the project workstation use the funded devnet signer at the path below. On another machine the operator supplies the path to its configured signer. The demo reads the external signer directly and uses the checked-in program IDLs.
+Install Node 20.19+ and pnpm 10.32.1. From a fresh clone run these commands in any terminal.
 
-```powershell
+```sh
 pnpm install --frozen-lockfile
-$env:FAIR_EXIT_KEEPER_KEYPAIR = 'C:\Users\HP\Documents\people\hackathons\fair-exit-desk\.local\devnet-deployer.json'
-pnpm demo
+pnpm demo --judge
 pnpm web
 ```
+
+Judge mode generates a disposable wallet and requests devnet SOL. If the public faucet declines, fund the printed address at [the Solana faucet](https://faucet.solana.com) and repeat the second command in the same folder. The run creates a private test market, mints six-decimal test USDC and runs all five bidders. Signing files stay under the ignored .local directory.
 
 The demo creates two test mints, a funded pool and five bidders. It moves the pool outside its posted band, resumes the paused lot after restoring the pool, clears and settles. It prints explorer links and saves the exact report bytes in `.local/reports/`. Open the printed certificate URL after starting the web server. Anyone can inspect an existing settlement in the web desk without a signer or CoinGecko key. [Verified demo settlement](https://explorer.solana.com/tx/4ur91RWefzb1vJGMYYSrriQBH2M7dYC7gGc5ECCruv1XhEmfPwE8JTwedYtyc8yse6ePR4geFFS1AinAbPdCnkKj?cluster=devnet)
 

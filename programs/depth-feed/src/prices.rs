@@ -4,7 +4,7 @@ mod wide {
     uint::construct_uint! { pub struct U256(4); }
 }
 use wide::U256;
-const DEMO: Pubkey = pubkey!("5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6");
+pub(crate) const DEMO: Pubkey = pubkey!("5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6");
 const RAY: Pubkey = pubkey!("CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK");
 const RAY_DEV: Pubkey = pubkey!("DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH");
 const ORCA: Pubkey = pubkey!("whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc");

@@ -68,6 +68,76 @@ pub mod depth_feed {
         });
         Ok(())
     }
+    /// The freshly generated base mint signs for its own devnet fixture. The
+    /// demo pool and initial reference are pinned for subsequent refreshes.
+    pub fn refresh_demo_feed(ctx: Context<DemoFeed>, quote_mint: Pubkey) -> Result<()> {
+        let mint = ctx.accounts.mint.key();
+        let pool = &ctx.accounts.pool;
+        let feed = &mut ctx.accounts.feed;
+        let version = 0x8001;
+        let first = feed.mint == Pubkey::default();
+        require!(
+            first
+                || (feed.rule_version == version
+                    && feed.pools[0] == pool.key()
+                    && feed.quote_mint == quote_mint),
+            ErrorCode::InvalidConfig
+        );
+        let data = pool.try_borrow_data()?;
+        let mut bytes = &data[..];
+        let discriminator = anchor_lang::solana_program::hash::hash(b"account:DemoPool");
+        require!(
+            bytes.starts_with(&discriminator.to_bytes()[..8]),
+            ErrorCode::WrongPool
+        );
+        bytes = &bytes[8..];
+        require_keys_eq!(Pubkey::deserialize(&mut bytes)?, mint, ErrorCode::WrongPool);
+        require_keys_eq!(
+            Pubkey::deserialize(&mut bytes)?,
+            quote_mint,
+            ErrorCode::WrongPool
+        );
+        let base = u64::deserialize(&mut bytes)? as u128;
+        let quote = u64::deserialize(&mut bytes)? as u128;
+        require!(base > 0 && quote > 0, ErrorCode::NoLiquidity);
+        let spot = (quote << 64) / base;
+        let slot = Clock::get()?.slot;
+        let hash = anchor_lang::solana_program::hash::hashv(&[
+            b"demo-feed-v1",
+            pool.key().as_ref(),
+            &base.to_le_bytes(),
+            &quote.to_le_bytes(),
+            &slot.to_le_bytes(),
+        ])
+        .to_bytes();
+        let reference = if first { spot } else { feed.ref_spot_q64 };
+        // An out-of-band pool cannot be refreshed into the trusted band.
+        require!(
+            reference.abs_diff(spot) <= reference / 100 * 3,
+            ErrorCode::OutOfBand
+        );
+        feed.set_inner(TokenFeed {
+            mint,
+            quote_mint,
+            pools: [
+                pool.key(),
+                Pubkey::default(),
+                Pubkey::default(),
+                Pubkey::default(),
+            ],
+            pool_kinds: [1, 0, 0, 0],
+            pool_count: 1,
+            ref_spot_q64: reference,
+            band_bps: 300,
+            depth_tokens: [100, 200, 500].map(|bps: u128| (base * bps / (10000 - bps)) as u64),
+            updated_slot: slot,
+            health: 0,
+            inputs_hash: hash,
+            rule_version: version,
+            bump: ctx.bumps.feed,
+        });
+        Ok(())
+    }
     pub fn check_price(ctx: Context<CheckPrice>, mint: Pubkey) -> Result<()> {
         check_observation(&ctx, mint)
     }
@@ -146,6 +216,19 @@ pub struct UpsertFeed<'info> {
     #[account(seeds=[b"config"],bump,has_one=keeper)]
     pub config: Account<'info, Config>,
     #[account(init_if_needed,payer=keeper,space=8+TokenFeed::INIT_SPACE,seeds=[b"feed",params.mint.as_ref()],bump)]
+    pub feed: Account<'info, TokenFeed>,
+    pub system_program: Program<'info, System>,
+}
+#[derive(Accounts)]
+#[instruction(quote_mint: Pubkey)]
+pub struct DemoFeed<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    pub mint: Signer<'info>,
+    /// CHECK: Canonical demo-pool PDA. The handler checks its type and both mints.
+    #[account(owner=prices::DEMO, seeds=[b"pool",mint.key().as_ref(),quote_mint.as_ref()], bump, seeds::program=prices::DEMO)]
+    pub pool: UncheckedAccount<'info>,
+    #[account(init_if_needed,payer=payer,space=8+TokenFeed::INIT_SPACE,seeds=[b"feed",mint.key().as_ref()],bump)]
     pub feed: Account<'info, TokenFeed>,
     pub system_program: Program<'info, System>,
 }

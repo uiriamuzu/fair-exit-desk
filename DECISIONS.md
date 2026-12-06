@@ -25,3 +25,5 @@
 Use the largest two concentrated venues by reported reserves after basic admission filters, bound RPC reads to 12 directional arrays and exclude missing risk evidence. Compare identical token atoms against Jupiter and flag absolute disagreement above 5% of Jupiter USD proceeds.
 
 Scan Git history across every local ref with Gitleaks plus an exact comparison against the local API key and cryptographic validation of 64-byte Solana keypair arrays. Report only object IDs and paths for findings.
+
+Allow a freshly created demo base mint to sign for a feed pinned to its own canonical demo pool. Refreshes keep the initial onchain reference and reject out-of-band observations. A separate rule version distinguishes demo and keeper-managed feeds.
