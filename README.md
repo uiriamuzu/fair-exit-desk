@@ -73,3 +73,5 @@ The guard checks the live pool at creation and clearing. A failed risk check dur
 Add CLMM tick traversal, Meteora and bonding-curve execution, routes from other settlement mints, transfer-hook/fee mints and capped virtual liquidity. Backtest health thresholds and compare the LP-flow reserve trend with archived reserve snapshots. The stage-by-stage implementation and deployment status is in [PROGRESS.md](PROGRESS.md).
 
 The current onchain constant-product reader supports the demo pool. Supporting third-party constant-product markets onchain will require passing their SPL vault and fee accounts to the guard. The off-chain engine already reads those accounts. The devnet pool uses a separate demo health policy based on funded reserves and the absence of an LP withdrawal instruction.
+
+The web client uses a legacy transaction to clear bids. Very large sets need address lookup tables to fit the transaction packet. Devnet test mints lack CoinGecko market history. Run `pnpm api` and `pnpm web` in separate terminals to use the desk at http://localhost:3000. The case table, lot results and certificate can be viewed without connecting a wallet.

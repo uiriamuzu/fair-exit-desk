@@ -30,6 +30,12 @@ The five-bidder run settled on devnet at 1.1 test quote tokens per base token. T
 
 Run `anchor test` in WSL or `node tests/feed-integration.cjs --devnet --auction` with the keeper. The program ID is `E9rRvnxncXEwwd1TZFfYyehHrzN4gAxGqkwpBDuheDnu`.
 
-## Stages 4–6 — pending
+## Stage 4 — complete
 
-The web app, certificate, demo and fresh-clone test follow the auction acceptance run.
+The Next.js desk connects Wallet Standard wallets through the Solana wallet adapter. A headless Edge test used two disposable devnet wallets to create a lot, commit a bid, download the salt backup, reveal, clear, claim tokens and settle the seller. The browser verified the results hash against the settled account and opened the case table and caveats. Phantom, Solflare and Backpack extension prompts were not individually tested. [Browser-settled lot](https://explorer.solana.com/address/FncEQ5BY5Fxc9x9ACkCWfqo6rMrMTpLZ6hASJbzRs7aN?cluster=devnet)
+
+Run `pnpm api` and `pnpm web` in separate terminals. The browser requests mainnet depth from the API and submits auctions to devnet. Missing Liquidity history or concentration is shown as missing. Browser clearing uses legacy transactions and has been tested with small bid sets.
+
+## Stages 5–6 — pending
+
+The scripted certificate demo and clean-clone verification follow the web app.

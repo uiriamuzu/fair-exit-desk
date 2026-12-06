@@ -9,6 +9,7 @@
     "esModuleInterop": true,
     "resolveJsonModule": true
   },
+  "exclude": ["apps/web", "node_modules"],
   "include": [
     "apps/**/*.ts",
     "packages/**/*.ts",

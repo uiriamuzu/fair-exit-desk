@@ -1,0 +1,430 @@
+{
+  "address": "5o62YZXBhizBKaHFKzBtbFdVhZRrqpT2wLUWbwfrE4Kf",
+  "metadata": {
+    "name": "depth_feed",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "check_price",
+      "discriminator": [
+        167,
+        85,
+        209,
+        192,
+        115,
+        173,
+        239,
+        176
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "feed"
+        }
+      ],
+      "args": [
+        {
+          "name": "mint",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "init_config",
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "program"
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "keeper",
+          "type": "pubkey"
+        },
+        {
+          "name": "max_staleness_slots",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "price_status",
+      "docs": [
+        "A caller that needs to persist a pause can receive a risk verdict by CPI.",
+        "Invalid account substitutions remain instruction errors."
+      ],
+      "discriminator": [
+        146,
+        30,
+        54,
+        232,
+        148,
+        173,
+        21,
+        24
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "feed"
+        }
+      ],
+      "args": [
+        {
+          "name": "mint",
+          "type": "pubkey"
+        }
+      ],
+      "returns": "bool"
+    },
+    {
+      "name": "upsert_feed",
+      "discriminator": [
+        85,
+        18,
+        139,
+        71,
+        43,
+        68,
+        2,
+        156
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "feed",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "FeedParams"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "TokenFeed",
+      "discriminator": [
+        73,
+        230,
+        59,
+        62,
+        217,
+        210,
+        9,
+        75
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "PriceChecked",
+      "discriminator": [
+        179,
+        205,
+        37,
+        132,
+        223,
+        39,
+        65,
+        248
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidConfig",
+      "msg": "Invalid feed configuration"
+    },
+    {
+      "code": 6001,
+      "name": "Stale",
+      "msg": "Feed is stale"
+    },
+    {
+      "code": 6002,
+      "name": "BadHealth",
+      "msg": "Feed health blocks settlement"
+    },
+    {
+      "code": 6003,
+      "name": "OutOfBand",
+      "msg": "Live spot outside configured band"
+    },
+    {
+      "code": 6004,
+      "name": "WrongPool",
+      "msg": "Pool account, mint or owner mismatch"
+    },
+    {
+      "code": 6005,
+      "name": "NoLiquidity",
+      "msg": "Pool has no usable liquidity"
+    },
+    {
+      "code": 6006,
+      "name": "PriceOverflow",
+      "msg": "Price cannot be represented"
+    }
+  ],
+  "types": [
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "keeper",
+            "type": "pubkey"
+          },
+          {
+            "name": "max_staleness_slots",
+            "type": "u64"
+          },
+          {
+            "name": "rule_version",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FeedParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "quote_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pools",
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          },
+          {
+            "name": "pool_kinds",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
+          },
+          {
+            "name": "pool_count",
+            "type": "u8"
+          },
+          {
+            "name": "ref_spot_q64",
+            "type": "u128"
+          },
+          {
+            "name": "band_bps",
+            "type": "u16"
+          },
+          {
+            "name": "depth_tokens",
+            "type": {
+              "array": [
+                "u64",
+                3
+              ]
+            }
+          },
+          {
+            "name": "health",
+            "type": "u8"
+          },
+          {
+            "name": "inputs_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PriceChecked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "spot_q64",
+            "type": "u128"
+          },
+          {
+            "name": "ok",
+            "type": "bool"
+          },
+          {
+            "name": "reason",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenFeed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "quote_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pools",
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          },
+          {
+            "name": "pool_kinds",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
+          },
+          {
+            "name": "pool_count",
+            "type": "u8"
+          },
+          {
+            "name": "ref_spot_q64",
+            "type": "u128"
+          },
+          {
+            "name": "band_bps",
+            "type": "u16"
+          },
+          {
+            "name": "depth_tokens",
+            "type": {
+              "array": [
+                "u64",
+                3
+              ]
+            }
+          },
+          {
+            "name": "health",
+            "type": "u8"
+          },
+          {
+            "name": "updated_slot",
+            "type": "u64"
+          },
+          {
+            "name": "inputs_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "rule_version",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}
