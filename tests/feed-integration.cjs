@@ -213,6 +213,10 @@ async function run() {
     a.mint.toBase58(),
   );
   console.log("Healthy check", await check());
+  if (process.argv.includes("--bid-cap")) {
+    await require("./bid-cap-integration.cjs").runBidCap({ conn, provider, payer, program, guard, demo, a, b, pool, config, feed, publish });
+    return;
+  }
   if(process.argv.includes('--live')){
     await require('../scripts/open-live.cjs').openLive({conn,program,provider,payer,a,b,pool,config,feed,guard,demo});return;
   }

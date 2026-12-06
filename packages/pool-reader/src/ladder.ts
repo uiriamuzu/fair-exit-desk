@@ -81,6 +81,33 @@ export function tickSegments(
   }
   return result;
 }
+type BinArgs = Parameters<typeof sdk.swapExactInQuoteAtBin>;
+// One DLMM bin as a constant-price segment: the full bin drained at once, fees included.
+export function binSegment(
+  bin: BinArgs[0],
+  binStep: number,
+  parameters: BinArgs[2],
+  variable: BinArgs[3],
+  sellA: boolean,
+  limits: boolean,
+  feeOnInput: boolean,
+  decIn: number,
+  decOut: number,
+): Segment | null {
+  const q = sdk.swapExactInQuoteAtBin(
+    bin,
+    binStep,
+    parameters,
+    variable,
+    new BN("18446744073709551615"),
+    sellA,
+    limits,
+    feeOnInput,
+  );
+  const capacity = asNumber(q.amountIn) / 10 ** decIn,
+    output = asNumber(q.amountOut) / 10 ** decOut;
+  return capacity > 0 && output > 0 ? { capacity, price: output / capacity } : null;
+}
 export async function readLadder(rpc: Connection, s: Snapshot, mint: string) {
   const pool = new PublicKey(s.address),
     owner = new PublicKey(s.program),
@@ -172,20 +199,8 @@ export async function readLadder(rpc: Connection, s: Snapshot, mint: string) {
         const bin = sdk.getBinFromBinArray(i, bins);
         if (sdk.getBinMaxAmountOut(bin, sellA, limits).isZero()) continue;
         sdk.updateVolatilityAccumulator(variable, pair.parameters, i);
-        const q = sdk.swapExactInQuoteAtBin(
-          bin,
-          pair.binStep,
-          pair.parameters,
-          variable,
-          new BN("18446744073709551615"),
-          sellA,
-          limits,
-          feeOnInput,
-        );
-        const capacity = asNumber(q.amountIn) / 10 ** da,
-          output = asNumber(q.amountOut) / 10 ** db;
-        if (capacity > 0 && output > 0)
-          segments.push({ capacity, price: output / capacity });
+        const segment = binSegment(bin, pair.binStep, pair.parameters, variable, sellA, limits, feeOnInput, da, db);
+        if (segment) segments.push(segment);
       }
     }
   } else {
