@@ -24,6 +24,12 @@ Both programs are executable on devnet. The keeper published a feed for test min
 - Run `pnpm keeper --network mainnet-read <mint>` for read-only feed proposals. Run `node tests/feed-integration.cjs --devnet` with the funded project keeper and built IDLs for a fresh devnet check.
 - The onchain guard supports the demo constant-product pool and the two concentrated-liquidity layouts. Third-party constant-product markets have off-chain support. Adding their vault accounts to the onchain guard remains future work.
 
-## Stages 3–6 — pending
+## Stage 3 — complete
 
-The auction, web app, certificate, demo and fresh-clone test follow Stage 2.
+The five-bidder run settled on devnet at 1.1 test quote tokens per base token. The seller sold 10 base tokens. The integration runner checked individual fills of 4, 4, 2, 0 and 0, excess refunds, the unrevealed deposit penalty, and the seller's exact balance change. A second below-reserve auction cancelled. Local Anchor and devnet tests also verified wrong salt, insufficient deposit, a blocked clear outside the price band, pause and resume, and double settlement rejection. [Devnet lot](https://explorer.solana.com/address/2TMtJZSpH5aSBifZcPeuPLMYDDk9NXHZdcEWcSzoBg4X?cluster=devnet) · [Pause](https://explorer.solana.com/tx/1bshZGFrYh9j64qMaPaZRQW4S1X6dS86BhJpuDqAbzTU69du2ngg4eUWip5JyRh3Xxz7zNbYsWVgX4M1Hfb2X4M?cluster=devnet) · [Settle](https://explorer.solana.com/tx/YmNuxeArzWcNRCxzYXYMH2EMYzSV3PruUiyZLBzmKJ3HhUPmnhbWntc5q3jCdKpcWnTt9ovgEHy5FP7fmbhmqov?cluster=devnet)
+
+Run `anchor test` in WSL or `node tests/feed-integration.cjs --devnet --auction` with the keeper. The program ID is `E9rRvnxncXEwwd1TZFfYyehHrzN4gAxGqkwpBDuheDnu`.
+
+## Stages 4–6 — pending
+
+The web app, certificate, demo and fresh-clone test follow the auction acceptance run.

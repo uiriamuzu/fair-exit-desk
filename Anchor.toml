@@ -6,10 +6,12 @@ resolution = false
 
 [programs.localnet]
 depth_feed = "5o62YZXBhizBKaHFKzBtbFdVhZRrqpT2wLUWbwfrE4Kf"
+fair_exit = "E9rRvnxncXEwwd1TZFfYyehHrzN4gAxGqkwpBDuheDnu"
 demo_pool = "5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6"
 
 [programs.devnet]
 depth_feed = "5o62YZXBhizBKaHFKzBtbFdVhZRrqpT2wLUWbwfrE4Kf"
+fair_exit = "E9rRvnxncXEwwd1TZFfYyehHrzN4gAxGqkwpBDuheDnu"
 demo_pool = "5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6"
 
 [provider]
@@ -17,7 +19,7 @@ cluster = "localnet"
 wallet = ".local/devnet-deployer.json"
 
 [scripts]
-test = "node tests/feed-integration.cjs"
+test = "node tests/feed-integration.cjs && node tests/feed-integration.cjs --auction"
 
 [test]
 startup_wait = 15000

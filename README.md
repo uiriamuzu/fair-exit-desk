@@ -62,6 +62,12 @@ anchor test
 
 For devnet, use Agave 4.4.2 and cargo-build-sbf 4.6.0 on PATH in WSL. Run `bash scripts/build-sbf.sh` for sBPFv3 artifacts in `target/devnet`. Deploy each ELF with its matching program keypair from `target/deploy` and the project payer. Run `node tests/feed-integration.cjs --devnet` on Windows after deployment. The integration runner creates a pool, invokes the keeper, calls the guard through CPI and checks a real swap against the band. Deployment status is recorded in PROGRESS.md. [Solana devnet upgrade announcement](https://solana.com/news/solana-changelog-december-3-2026)
 
+## Auction program
+
+`fair_exit` escrows base tokens in a lot PDA and quote deposits in a separate SPL vault. Each of up to 32 bidders commits a SHA-256 digest of the little-endian u64 price, little-endian u64 quantity in token atoms, 32-byte salt, and bidder public key. Identical prices fill in commitment order. Every winning bid pays the lowest filled price. The seller can collect proceeds independently of when bidders claim.
+
+The guard checks the live pool at creation and clearing. A failed risk check during the auction pauses the lot. The five-bid integration run exercises partial allocation, pause and resume, wrong salt, insufficient deposit, below-reserve cancellation, forfeiture, and protection against double settlement. Run `anchor test` locally or `node tests/feed-integration.cjs --devnet --auction` against the deployed programs with the project keeper.
+
 ## Future work
 
 Add CLMM tick traversal, Meteora and bonding-curve execution, routes from other settlement mints, transfer-hook/fee mints and capped virtual liquidity. Backtest health thresholds and compare the LP-flow reserve trend with archived reserve snapshots. The stage-by-stage implementation and deployment status is in [PROGRESS.md](PROGRESS.md).

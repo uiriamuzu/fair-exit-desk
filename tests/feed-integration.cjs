@@ -181,6 +181,13 @@ async function run() {
     a.mint.toBase58(),
   );
   console.log("Healthy check", await check());
+  if (process.argv.includes("--auction")) {
+    await require("./auction-integration.cjs").runAuction({
+      conn, provider, payer, program, guard, demo, a, b, pool, config, feed,
+      baseVault, quoteVault, publish, initial, devnet,
+    });
+    return;
+  }
   await demo.methods
     .callGuard(a.mint)
     .accountsStrict({ config, feed, depthProgram: guard.programId })

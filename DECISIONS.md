@@ -14,3 +14,5 @@
 - Keep third-party constant-product decoders off-chain while the CPI accepts only pool accounts. Raydium and PumpSwap vault balances are held in separate accounts.
 - Build separate sBPFv3 ELFs for devnet because SIMD-0500 rejects new sBPFv0–v2 deployments. Retain the Anchor 0.31 local test build and its IDLs.
 - Expose a CPI that returns the price verdict so a caller can persist a pause. The strict price check still fails the transaction when the guard trips.
+- Break ties at the clearing price by commitment order and round each filled bid's cost up to the nearest quote atom. The quote mint uses six decimals.
+- Preserve the remaining time in each open bidding window during a pause, with a ten-second minimum extension. A repeated failed check during the same pause cannot repeatedly extend deadlines.
