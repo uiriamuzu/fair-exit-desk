@@ -56,3 +56,16 @@ The real ANSEM web lookup initially hit the proxy's 30-second timeout. After the
 ### Judge commands
 
 From a fresh clone on the project workstation, use the four PowerShell commands in [README](README.md#judge-quickstart). `pnpm demo` prints the create, pause, resume, clear, settle and certificate links. `pnpm web` serves the report verifier. Run `pnpm api` in a separate terminal to enable mainnet pricing with the ignored CoinGecko configuration.
+
+## Mainnet depth cross-check
+
+Data: CoinGecko. Jupiter supplies the independent exact-input USDC quote. USD comparisons use the observed USDC/USD conversion. Both runs started 2026-12-06T05:54:49.000Z.
+
+| Token | Nominal sale | Partial pool proceeds | Jupiter USD | Difference | Above 5% |
+| --- | ---: | ---: | ---: | ---: | --- |
+| ANSEM | $100,000 | $75,170.05 | $80,919.45 | 7.11% | Yes |
+| ANSEM | $1,000,000 | $236,608.8 | $236,459.05 | 0.06% | No |
+| BONK | $100,000 | $12,538.79 | $70,305.3 | 82.17% | Yes |
+| BONK | $1,000,000 | $14,140.56 | $91,012.25 | 84.46% | Yes |
+
+ANSEM admitted 2 of 2734 pools. BONK admitted 4 of 3474 pools. The API and CLI list every excluded address, its reported reserve and the reason. The two largest otherwise eligible concentrated pools per mint receive up to 12 directional arrays each. Missing 24-hour removal evidence excludes a pool even when its ticks or bins can be decoded. A large disagreement means the admitted curve omits executable routes. It is unsafe to interpret the estimate as the best market-wide exit.

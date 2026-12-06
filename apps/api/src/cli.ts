@@ -1,5 +1,5 @@
 import { createApi } from "./api";
-const [mint, amount] = process.argv.slice(2);
+const [mint, amount] = process.argv.slice(2).filter((a) => a !== "--json");
 if (!mint) {
   console.error("Usage: pnpm depth <mint> [whole-token amount]");
   process.exit(2);
@@ -28,10 +28,18 @@ try {
       pool.name,
       pool.reasons.length ? "REJECTED " + pool.reasons.join(", ") : "ADMITTED",
     );
+  console.log(
+    data.coverage,
+    "| excluded pools:",
+    data.excludedLiquidity.length,
+  );
+  if (process.argv.includes("--json"))
+    console.log("REPORT " + JSON.stringify(data));
   console.table(
     data.curve.map(
       (row: {
         sizeUsd: number;
+        jupiter: import("@fair-exit/depth-engine").CrossCheck;
         quote: {
           usdOut: number;
           effectivePrice: number;
@@ -41,6 +49,11 @@ try {
       }) => ({
         sizeUsd: row.sizeUsd,
         usdOut: row.quote?.usdOut ?? null,
+        jupiterUSDC: row.jupiter.usdcOut,
+        jupiterUSD: row.jupiter.usdOut,
+        differencePct: row.jupiter.differencePct,
+        exceeds5pct: row.jupiter.flag,
+        jupiterStatus: row.jupiter.reason,
         effectivePrice: row.quote?.effectivePrice ?? null,
         slippagePct: row.quote?.slippagePct ?? null,
         poolsUsed:

@@ -1,5 +1,5 @@
 export const rules = {
-  version: 1,
+  version: 2,
   minAgeHours: 24,
   minScore: 35,
   maxReserveVolume: 100,

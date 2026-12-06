@@ -29,13 +29,14 @@ import {
   computeFeesBps,
 } from "@pump-fun/pump-swap-sdk";
 import BN from "bn.js";
+import { dlmmId, dlPair, readLadder } from "./ladder";
 
 type Account = AccountInfo<Buffer>;
 type Key = PublicKey;
 export type Snapshot = {
   address: string;
   program: string;
-  kind: "constant-product" | "clmm";
+  kind: "constant-product" | "clmm" | "dlmm";
   slot: number;
   mintA: string;
   mintB: string;
@@ -51,8 +52,19 @@ export type Snapshot = {
   lpMint?: string;
 };
 
-function layout(account: Account) {
+function layout(account: Account, rpc: Connection) {
   const { owner, data } = account;
+  if (owner.equals(dlmmId)) {
+    const pair = dlPair(rpc, data);
+    return {
+      mintA: pair.tokenXMint,
+      mintB: pair.tokenYMint,
+      vaultA: pair.reserveX,
+      vaultB: pair.reserveY,
+      configs: [],
+      binSpot: (1 + pair.binStep / 10000) ** pair.activeId,
+    };
+  }
   if (owner.equals(PUMP_AMM_PROGRAM_ID)) {
     const p = PUMP_AMM_SDK.decodePool(account);
     return {
@@ -140,6 +152,9 @@ export class PoolReader {
       | "getSignaturesForAddress"
     >,
   ) {}
+  ladder(s: Snapshot, mint: string) {
+    return readLadder(this.rpc as Connection, s, mint);
+  }
   async lastLpActivity(mint: string) {
     const [last] = await this.rpc.getSignaturesForAddress(
       new PublicKey(mint),
@@ -152,7 +167,7 @@ export class PoolReader {
     const key = new PublicKey(address);
     const first = await this.rpc.getAccountInfoAndContext(key, "confirmed");
     if (!first.value) throw new Error("Pool missing on chain");
-    const expected = keys(layout(first.value));
+    const expected = keys(layout(first.value, this.rpc as Connection));
     const batch = await this.rpc.getMultipleAccountsInfoAndContext(
       [key, ...expected],
       "confirmed",
@@ -160,7 +175,7 @@ export class PoolReader {
     const [account, ma, mb, va, vb, ...config] = batch.value;
     if (!account || !ma || !mb || !va || !vb)
       throw new Error("Incomplete pool snapshot");
-    const p = layout(account);
+    const p = layout(account, this.rpc as Connection);
     if (keys(p).some((k, i) => !k.equals(expected[i])))
       throw new Error("Pool changed during discovery");
     if (![p.mintA, p.mintB].some((k) => k.toBase58() === sellMint))
@@ -254,7 +269,8 @@ export class PoolReader {
     return {
       address,
       program: account.owner.toBase58(),
-      kind: p.sqrt ? "clmm" : "constant-product",
+      kind:
+        p.binSpot !== undefined ? "dlmm" : p.sqrt ? "clmm" : "constant-product",
       slot: batch.context.slot,
       mintA: p.mintA.toBase58(),
       mintB: p.mintB.toBase58(),
@@ -264,7 +280,10 @@ export class PoolReader {
       rawB: String(b),
       reserveA,
       reserveB,
-      spotBPerA,
+      spotBPerA:
+        p.binSpot !== undefined
+          ? p.binSpot * 10 ** (mintA.decimals - mintB.decimals)
+          : spotBPerA,
       feeIn,
       feeOut,
       lpMint: (p.amm?.lpMint ?? p.cp?.mintLp ?? p.pump?.lpMint)?.toBase58(),

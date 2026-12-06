@@ -4,7 +4,9 @@
   "type": "module",
   "exports": "./src/index.ts",
   "dependencies": {
+    "@meteora-ag/dlmm": "^1.9.14",
     "@orca-so/whirlpools-client": "7.0.0",
+    "@orca-so/whirlpools-core": "^3.1.1",
     "@pump-fun/pump-swap-sdk": "2.2.0",
     "@raydium-io/raydium-sdk-v2": "0.2.87-alpha",
     "@solana/spl-token": "^0.4.14",

@@ -60,6 +60,8 @@ type Decision = {
   reasons: string[];
   evidence: Evidence;
   snapshot?: Snapshot;
+  traversal?: Awaited<ReturnType<PoolReader["ladder"]>>;
+  conversion?: number;
   venue?: Venue;
   removedUsd?: number;
   addedUsd?: number;
@@ -83,7 +85,8 @@ async function mapLimit<T, R>(items: T[], fn: (x: T) => Promise<R>, limit = 3) {
 export class DepthEngine {
   constructor(
     private market: Market,
-    private chain: Pick<PoolReader, "read" | "lastLpActivity">,
+    private chain: Pick<PoolReader, "read" | "lastLpActivity"> &
+      Partial<Pick<PoolReader, "ladder">>,
     private now = () => Math.floor(Date.now() / 1000),
   ) {}
   async snapshot(mint: string) {
@@ -133,7 +136,11 @@ export class DepthEngine {
       ).data.id;
       if (!rules.settlementMints.some((m) => settlement === "solana_" + m))
         d.reasons.push("Output mint has no supported USD exit");
-      if (!/raydium|pumpswap|orca|whirlpool/i.test(p.relationships.dex.data.id))
+      if (
+        !/raydium|pumpswap|orca|whirlpool|meteora/i.test(
+          p.relationships.dex.data.id,
+        )
+      )
         d.reasons.push("Unsupported DEX: " + p.relationships.dex.data.id);
       if (!d.reasons.length)
         try {
@@ -147,12 +154,9 @@ export class DepthEngine {
           if (expectedQuote !== "solana_" + (forward ? s.mintB : s.mintA))
             throw new Error("Onchain quote mint mismatch");
           d.snapshot = s;
-          if (s.kind === "clmm")
-            throw new Error(
-              "Spot only: tick traversal required for executable depth",
-            );
           if (!quoteUsd || quoteUsd <= 0)
             throw new Error("Missing quote-token USD conversion");
+          d.conversion = quoteUsd;
           const [trades, events] = await Promise.all([
             this.market.trades(
               d.address,
@@ -198,7 +202,7 @@ export class DepthEngine {
           evidence.removedShare =
             d.removedUsd / (a.reserve_in_usd! + d.removedUsd);
           d.reasons = reject(evidence);
-          if (!d.reasons.length)
+          if (!d.reasons.length && s.kind === "constant-product")
             d.venue = {
               address: d.address,
               tokens: forward ? s.reserveA : s.reserveB,
@@ -211,6 +215,42 @@ export class DepthEngine {
         }
       return d;
     });
+    const concentrated = pools
+      .filter((p) => p.snapshot && p.snapshot.kind !== "constant-product")
+      .sort(
+        (a, b) =>
+          (b.evidence.reserveUsd ?? 0) - (a.evidence.reserveUsd ?? 0) ||
+          a.address.localeCompare(b.address),
+      );
+    for (const [rank, p] of concentrated.entries()) {
+      if (rank >= 2) {
+        p.reasons.push(
+          "Outside top two concentrated pools by reported reserve",
+        );
+        continue;
+      }
+      try {
+        if (!this.chain.ladder) throw Error("Tick/bin reader unavailable");
+        const ladder = await this.chain.ladder(p.snapshot!, mint);
+        p.traversal = ladder;
+        if (!p.reasons.length && p.conversion)
+          p.venue = {
+            address: p.address,
+            tokens: 0,
+            quoteUsd: 0,
+            feeIn: 0,
+            feeOut: 0,
+            segments: ladder.segments.map((s) => ({
+              ...s,
+              price: s.price * p.conversion!,
+            })),
+          };
+      } catch (e) {
+        p.reasons.push(
+          e instanceof Error ? e.message : "Tick/bin snapshot unavailable",
+        );
+      }
+    }
     pools.sort((a, b) => a.address.localeCompare(b.address));
     const sources = pools
       .filter((p) => p.venue)
@@ -272,6 +312,23 @@ export class DepthEngine {
             reserve / openingEstimate,
           )
         : null;
+    const usdcPool = actual
+      .filter((p) =>
+        [p.relationships.base_token, p.relationships.quote_token].some(
+          (t) => t.data.id === "solana_" + rules.settlementMints[1],
+        ),
+      )
+      .sort(
+        (a, b) =>
+          (b.attributes.volume_usd.h24 ?? 0) -
+          (a.attributes.volume_usd.h24 ?? 0),
+      )[0];
+    const usdcUsd = usdcPool
+      ? usdcPool.relationships.base_token.data.id ===
+        "solana_" + rules.settlementMints[1]
+        ? usdcPool.attributes.base_token_price_usd
+        : usdcPool.attributes.quote_token_price_usd
+      : null;
     const inputs = { mint, asOf: now, rules, pools, info, reference };
     return {
       mint,
@@ -281,6 +338,7 @@ export class DepthEngine {
       info,
       reference,
       health,
+      usdcUsd: usdcUsd && usdcUsd > 0 ? usdcUsd : null,
       healthCoverage: observed.length,
       inputsHash: inputsHash(inputs),
     };
@@ -298,6 +356,14 @@ export class DepthEngine {
     return report(await this.snapshot(mint), amount);
   }
 }
+export interface CrossCheck {
+  atoms: string | null;
+  usdcOut: number | null;
+  usdOut: number | null;
+  differencePct: number | null;
+  flag: boolean | null;
+  reason: string | null;
+}
 export function report(
   s: Awaited<ReturnType<DepthEngine["snapshot"]>>,
   amount?: number,
@@ -305,19 +371,54 @@ export function report(
 ) {
   const venues = s.pools.flatMap((p) => (p.venue ? [p.venue] : []));
   const referenceUsd = s.reference?.usd ?? null;
+  const snapshot = s.pools.find((p) => p.snapshot)?.snapshot;
+  const decimals = snapshot
+    ? snapshot.mintA === s.mint
+      ? snapshot.decimalsA
+      : snapshot.decimalsB
+    : null;
   const curve = sizes.map((sizeUsd) => {
-    const q = referenceUsd ? split(venues, sizeUsd / referenceUsd) : null;
+    const qty = referenceUsd ? sizeUsd / referenceUsd : null;
+    const atoms =
+      qty !== null && qty < 1e21 && decimals !== null
+        ? qty
+            .toFixed(decimals)
+            .replace(".", "")
+            .replace(/^0+(?=\d)/, "")
+        : null;
+    const q =
+      qty !== null
+        ? split(
+            venues,
+            atoms && decimals !== null ? Number(atoms) / 10 ** decimals : qty,
+          )
+        : null;
     return {
       sizeUsd,
+      atoms,
+      jupiter: null as CrossCheck | null,
       quote: q ? { ...q, slippagePct: 100 * (1 - q.usdOut / sizeUsd) } : null,
     };
   });
   const qty = amount ?? (referenceUsd ? 100000 / referenceUsd : null);
   const quote = qty === null ? null : split(venues, qty);
+  const excludedLiquidity = s.pools
+    .filter((p) => !p.venue)
+    .map((p) => ({
+      address: p.address,
+      name: p.name,
+      reserveUsd: p.evidence.reserveUsd,
+      reasons: p.reasons,
+    }));
   return {
     mint: s.mint,
     asOf: s.asOf,
     attribution: "Data: CoinGecko",
+    coverage:
+      excludedLiquidity.length || venues.some((v) => v.segments)
+        ? "partial depth"
+        : "admitted pool depth",
+    excludedLiquidity,
     health: s.health,
     healthCoverage: s.healthCoverage,
     flags: s.flags,

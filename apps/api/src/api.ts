@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import { crossCheck } from "./jupiter";
 import { PublicKey, Connection } from "@solana/web3.js";
 import { config } from "dotenv";
 import { fileURLToPath } from "node:url";
@@ -44,7 +45,8 @@ export function createApi() {
           return reply
             .code(400)
             .send({ error: "Supply a positive finite token amount" });
-        const output = report(await engine.snapshot(mint), amount);
+        const snapshot = await engine.snapshot(mint);
+        const output = report(snapshot, amount);
         if (path === "health")
           return {
             mint,
@@ -53,6 +55,13 @@ export function createApi() {
             coverage: output.healthCoverage,
             attribution: output.attribution,
           };
+        for (const row of output.curve)
+          row.jupiter = await crossCheck(
+            mint,
+            row.atoms,
+            row.quote?.usdOut ?? null,
+            snapshot.usdcUsd,
+          );
         return output;
       },
     );

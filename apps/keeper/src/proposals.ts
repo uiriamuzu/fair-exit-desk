@@ -71,7 +71,7 @@ function propose(group: Pair[], s: Input) {
 export function mainnetProposals(s: Input) {
   const groups = new Map<string, Pair[]>();
   for (const p of s.pools) {
-    if (!p.venue || !p.snapshot) continue;
+    if (!p.venue || !p.snapshot || p.snapshot.kind!=="constant-product") continue;
     const snap = p.snapshot;
     const forward = snap.mintA === s.mint;
     const quoteMint = forward ? snap.mintB : snap.mintA;

@@ -21,3 +21,5 @@
 - Use an SPL Memo in the seller's settlement transaction alongside the lot's report hash. Judges can verify the UTF-8 JSON bytes with the browser and an ordinary explorer.
 - Allow ten minutes for a cold pricing request through the Next.js proxy. Its 30-second default cut off the real ANSEM lookup while the API was still paging.
 - Scope the secret-scan exceptions to the three original case-file fingerprints. Each matched value is a public token mint.
+
+Use the largest two concentrated venues by reported reserves after basic admission filters, bound RPC reads to 12 directional arrays and exclude missing risk evidence. Compare identical token atoms against Jupiter and flag absolute disagreement above 5% of Jupiter USD proceeds.

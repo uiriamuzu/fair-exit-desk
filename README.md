@@ -47,7 +47,7 @@ flowchart LR
   Auction -->|settle| Certificate[Lot hash and SPL Memo]
 ```
 
-Pool discovery follows mint relationships. Admission examines pool age, GeckoTerminal score, reserve versus volume, anomalous trades in the last hour and liquidity removals in the last day. Live or unknown authorities appear as flags. Pools must pay out SOL, USDC or USDT for a supported USD conversion. CLMM accounts supply spot observations. Executable curves use constant-product pools, vault balances, fee accounts and a per-pool RPC slot. The optimizer equates marginal proceeds across the venues it uses. Outputs are indicative USD conversions of the quote assets before network costs.
+Pool discovery follows mint relationships. Admission examines pool age, GeckoTerminal score, reserve versus volume, anomalous trades in the last hour and liquidity removals in the last day. Live or unknown authorities appear as flags. Pools must pay out SOL, USDC or USDT for a supported USD conversion. The model combines constant-product vaults with bounded tick ranges from Whirlpool and Raydium CLMM and discrete Meteora DLMM bins. Each traversal includes its observation slot. The optimizer equates marginal proceeds across the venues it uses. Outputs are indicative USD conversions of the quote assets before network costs.
 
 The reference is the mean close across 30 consecutive completed one-minute candles in USD from the highest-volume admitted pool with complete recent data. Health compares recent hourly volume to the preceding 23-hour average and assesses withdrawal velocity and the reserve trend implied by net LP flows. Unavailable inputs produce missing values or explicit pool rejections.
 
@@ -123,8 +123,21 @@ Run `pnpm check`, `pnpm test` and `pnpm --filter @fair-exit/web build` on Window
 
 ## Future work
 
-Add CLMM tick traversal, Meteora and bonding-curve execution, routes from other settlement mints, transfer-hook/fee mints and capped virtual liquidity. Backtest health thresholds and compare the LP-flow reserve trend with archived reserve snapshots. The stage-by-stage implementation and deployment status is in [PROGRESS.md](PROGRESS.md).
+Add adaptive Whirlpool and Raydium fees, Raydium limit orders and bonding-curve execution, routes from other settlement mints, transfer-hook/fee mints and capped virtual liquidity. Backtest health thresholds and compare the LP-flow reserve trend with archived reserve snapshots. The stage-by-stage implementation and deployment status is in [PROGRESS.md](PROGRESS.md).
 
 The current onchain constant-product reader supports the demo pool. Supporting third-party constant-product markets onchain will require passing their SPL vault and fee accounts to the guard. The off-chain engine already reads those accounts. The devnet pool uses a separate demo health policy based on funded reserves and the absence of an LP withdrawal instruction.
 
 The web client uses a legacy transaction to clear bids. Very large sets need address lookup tables to fit the transaction packet. Devnet test mints lack CoinGecko market history. Run `pnpm api` and `pnpm web` in separate terminals to use the desk at http://localhost:3000. The case table, lot results and certificate can be viewed without connecting a wallet.
+
+## Mainnet depth cross-check
+
+Data: CoinGecko. Jupiter supplies the independent exact-input USDC quote. USD comparisons use the observed USDC/USD conversion. Both runs started 2026-12-06T05:54:49.000Z.
+
+| Token | Nominal sale | Partial pool proceeds | Jupiter USD | Difference | Above 5% |
+| --- | ---: | ---: | ---: | ---: | --- |
+| ANSEM | $100,000 | $75,170.05 | $80,919.45 | 7.11% | Yes |
+| ANSEM | $1,000,000 | $236,608.8 | $236,459.05 | 0.06% | No |
+| BONK | $100,000 | $12,538.79 | $70,305.3 | 82.17% | Yes |
+| BONK | $1,000,000 | $14,140.56 | $91,012.25 | 84.46% | Yes |
+
+ANSEM admitted 2 of 2734 pools. BONK admitted 4 of 3474 pools. The API and CLI list every excluded address, its reported reserve and the reason. The two largest otherwise eligible concentrated pools per mint receive up to 12 directional arrays each. Missing 24-hour removal evidence excludes a pool even when its ticks or bins can be decoded. A large disagreement means the admitted curve omits executable routes. It is unsafe to interpret the estimate as the best market-wide exit.
