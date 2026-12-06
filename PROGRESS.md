@@ -36,6 +36,10 @@ The Next.js desk connects Wallet Standard wallets through the Solana wallet adap
 
 Run `pnpm api` and `pnpm web` in separate terminals. The browser requests mainnet depth from the API and submits auctions to devnet. Missing Liquidity history or concentration is shown as missing. Browser clearing uses legacy transactions and has been tested with small bid sets.
 
-## Stages 5–6 — pending
+## Stage 5 — complete
 
-The scripted certificate demo and clean-clone verification follow the web app.
+`pnpm demo` created and settled a fresh five-bidder devnet auction. The settlement carries an SPL Memo containing the SHA-256 of the exact JSON report bytes. The runner independently read back both the lot hash and the memo. For lot `HZCvQH9zrxFca5H2RmsfKdPpsJJ3BpiE6t9wsbWWQZxV` the digest was `f9df8ea1bfe87c2e23f9c40067b3fc8c4fb3fc4a92d83288746d20d652395aa1`. The CLI printed create, pause, resume, clear, settle and certificate links. [Settlement and memo](https://explorer.solana.com/tx/4ur91RWefzb1vJGMYYSrriQBH2M7dYC7gGc5ECCruv1XhEmfPwE8JTwedYtyc8yse6ePR4geFFS1AinAbPdCnkKj?cluster=devnet)
+
+## Stage 6 — pending
+
+The fresh clone uses the judge quickstart in README.

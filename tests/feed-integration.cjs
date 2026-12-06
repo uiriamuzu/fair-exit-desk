@@ -21,7 +21,13 @@ const rpc = devnet
   : process.env.ANCHOR_PROVIDER_URL || "http://127.0.0.1:8899";
 const commitment = "confirmed";
 const payer = Keypair.fromSecretKey(
-  Uint8Array.from(JSON.parse(fs.readFileSync(".local/devnet-deployer.json"))),
+  Uint8Array.from(
+    JSON.parse(
+      fs.readFileSync(
+        process.env.FAIR_EXIT_KEEPER_KEYPAIR || ".local/devnet-deployer.json",
+      ),
+    ),
+  ),
 );
 const conn = new Connection(rpc, commitment);
 const provider = new anchor.AnchorProvider(conn, new anchor.Wallet(payer), {
@@ -30,7 +36,11 @@ const provider = new anchor.AnchorProvider(conn, new anchor.Wallet(payer), {
 });
 const program = (n) =>
   new anchor.Program(
-    JSON.parse(fs.readFileSync("target/idl/" + n + ".json")),
+    JSON.parse(
+      fs.readFileSync(
+        (devnet ? "apps/web/lib/idl/" : "target/idl/") + n + ".json",
+      ),
+    ),
     provider,
   );
 const guard = program("depth_feed"),
@@ -42,6 +52,17 @@ const pda = (id, ...seeds) =>
   )[0];
 const readonly = (pubkey) => ({ pubkey, isWritable: false, isSigner: false });
 async function run() {
+  if (devnet) {
+    const existing = await guard.account.config.fetchNullable(
+      pda(guard.programId, "config"),
+    );
+    if (existing && !existing.keeper.equals(payer.publicKey)) {
+      throw Error(
+        "The selected signer cannot publish to this deployment. Use its configured devnet keeper: " +
+          existing.keeper.toBase58(),
+      );
+    }
+  }
   if (!devnet)
     assert.ok(
       rpc.includes("localhost") || rpc.includes("127.0.0.1"),
@@ -79,7 +100,7 @@ async function run() {
     quoteVault = pda(demo.programId, "quote", pool);
   const maxSlots = devnet ? 300 : 16;
   if (!(await conn.getAccountInfo(config))) {
-    const {owner: loader} = await conn.getAccountInfo(guard.programId);
+    const { owner: loader } = await conn.getAccountInfo(guard.programId);
     const programData = PublicKey.findProgramAddressSync(
       [guard.programId.toBuffer()],
       loader,
@@ -161,16 +182,24 @@ async function run() {
       .rpc();
   let update;
   if (devnet) {
-    const {execFileSync} = require("node:child_process");
-    const output = execFileSync(process.execPath, [
-      require.resolve("tsx/cli"), "apps/keeper/src/cli.ts",
-      "--network", "devnet", "--pool", pool.toBase58(),
-    ], {encoding:"utf8"});
+    const { execFileSync } = require("node:child_process");
+    const output = execFileSync(
+      process.execPath,
+      [
+        require.resolve("tsx/cli"),
+        "apps/keeper/src/cli.ts",
+        "--network",
+        "devnet",
+        "--pool",
+        pool.toBase58(),
+      ],
+      { encoding: "utf8" },
+    );
     const receipt = JSON.parse(output);
-    assert.equal(receipt.feed,feed.toBase58());
-    update=receipt.transaction;
+    assert.equal(receipt.feed, feed.toBase58());
+    update = receipt.transaction;
   } else {
-    update=await publish();
+    update = await publish();
   }
   console.log(
     "Keeper update",
@@ -183,8 +212,22 @@ async function run() {
   console.log("Healthy check", await check());
   if (process.argv.includes("--auction")) {
     await require("./auction-integration.cjs").runAuction({
-      conn, provider, payer, program, guard, demo, a, b, pool, config, feed,
-      baseVault, quoteVault, publish, initial, devnet,
+      conn,
+      provider,
+      payer,
+      program,
+      guard,
+      demo,
+      a,
+      b,
+      pool,
+      config,
+      feed,
+      baseVault,
+      quoteVault,
+      publish,
+      initial,
+      devnet,
     });
     return;
   }

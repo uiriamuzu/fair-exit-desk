@@ -9,6 +9,7 @@
   "scripts": {
     "check": "tsc --noEmit && pnpm --filter @fair-exit/web check",
     "web": "pnpm --filter @fair-exit/web dev",
+    "demo": "node tests/feed-integration.cjs --devnet --auction --certificate",
     "test": "vitest run",
     "api": "tsx apps/api/src/server.ts",
     "keeper": "tsx apps/keeper/src/cli.ts",

@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { Keypair, Connection, PublicKey, SystemProgram } from "@solana/web3.js";
 import { createRequire } from "node:module";
 import { inputsHash } from "@fair-exit/depth-engine";
-const { BN, AnchorProvider, Wallet, Program } =
-  createRequire(import.meta.url)("@coral-xyz/anchor") as typeof import("@coral-xyz/anchor");
+const { BN, AnchorProvider, Wallet, Program } = createRequire(import.meta.url)(
+  "@coral-xyz/anchor",
+) as typeof import("@coral-xyz/anchor");
 const bn = (n: bigint | number) => new BN(n.toString());
 const root = new URL("../../../", import.meta.url);
 const key = (s: string) => Buffer.from(s);
@@ -18,7 +19,11 @@ export function devnetClient() {
   const payer = Keypair.fromSecretKey(
     Uint8Array.from(
       JSON.parse(
-        readFileSync(new URL(".local/devnet-deployer.json", root), "utf8"),
+        readFileSync(
+          process.env.FAIR_EXIT_KEEPER_KEYPAIR ||
+            new URL(".local/devnet-deployer.json", root),
+          "utf8",
+        ),
       ),
     ),
   );
@@ -33,7 +38,10 @@ export function devnetClient() {
   const load = (file: string) =>
     new Program(
       JSON.parse(
-        readFileSync(new URL("target/idl/" + file + ".json", root), "utf8"),
+        readFileSync(
+          new URL("apps/web/lib/idl/" + file + ".json", root),
+          "utf8",
+        ),
       ),
       provider,
     );

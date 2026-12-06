@@ -2,8 +2,14 @@ const assert = require("node:assert/strict");
 const { createHash, randomBytes } = require("node:crypto");
 const { createRequire } = require("node:module");
 const deps = createRequire(require.resolve("../apps/keeper/package.json"));
-const { Keypair, PublicKey, SystemProgram, ComputeBudgetProgram, Transaction } =
-  deps("@solana/web3.js");
+const {
+  Keypair,
+  PublicKey,
+  SystemProgram,
+  ComputeBudgetProgram,
+  Transaction,
+  TransactionInstruction,
+} = deps("@solana/web3.js");
 const {
   TOKEN_PROGRAM_ID,
   getOrCreateAssociatedTokenAccount,
@@ -314,6 +320,8 @@ async function runAuction({
     dumpValueHint: cleared.dumpValueHint.toString(),
     inputsHash: Buffer.from(cleared.feedInputsHash).toString("hex"),
   };
+  const memoId = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+  const memoText = (digest) => "fair-exit:sha256:" + digest.toString("hex");
   const settle = (l, digest) =>
     auction.methods
       .settleSeller([...digest])
@@ -326,6 +334,13 @@ async function runAuction({
         quoteDest: b.ata,
         tokenProgram: TOKEN_PROGRAM_ID,
       })
+      .postInstructions([
+        new TransactionInstruction({
+          programId: memoId,
+          keys: [],
+          data: Buffer.from(memoText(digest)),
+        }),
+      ])
       .rpc();
   const beforeSeller = (await getAccount(conn, b.ata, "confirmed")).amount;
   sigs.settle = await settle(lot, hash(JSON.stringify(report)));
@@ -339,5 +354,44 @@ async function runAuction({
   );
   assert.equal(Object.keys((await fetchLot(lot)).state)[0], "settled");
   console.log(JSON.stringify({ report, sigs }, null, 2));
+  if (process.argv.includes("--certificate")) {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const bytes = Buffer.from(JSON.stringify(report));
+    const digest = hash(bytes);
+    assert.deepEqual(Buffer.from((await fetchLot(lot)).reportHash), digest);
+    let receipt;
+    for (let i = 0; i < 15 && !receipt; i++) {
+      receipt = await conn.getParsedTransaction(sigs.settle, {
+        commitment: "confirmed",
+        maxSupportedTransactionVersion: 0,
+      });
+      if (!receipt) await delay(1000);
+    }
+    assert.ok(
+      receipt?.transaction.message.instructions.some(
+        (ix) => ix.programId.equals(memoId) && ix.parsed === memoText(digest),
+      ),
+      "Missing settlement memo",
+    );
+    const file = path.join(".local", "reports", report.lot + ".json");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+    for (const step of ["create", "pause", "resume", "clear", "settle"]) {
+      console.log(
+        step,
+        "https://explorer.solana.com/tx/" + sigs[step] + "?cluster=devnet",
+      );
+    }
+    console.log(
+      "certificate",
+      "https://explorer.solana.com/address/" + report.lot + "?cluster=devnet",
+    );
+    console.log(
+      "Verify in the desk",
+      "http://localhost:3000/certificate/" + report.lot,
+    );
+    console.log("Verified report", file, "SHA-256", digest.toString("hex"));
+  }
 }
 module.exports = { runAuction };

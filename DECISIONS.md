@@ -18,3 +18,4 @@
 - Preserve the remaining time in each open bidding window during a pause, with a ten-second minimum extension. A repeated failed check during the same pause cannot repeatedly extend deadlines.
 - Show mainnet USD pricing and devnet test-token lot terms with distinct mints and units. The demo token has no CoinGecko USD reference.
 - Discover installed wallets through Wallet Standard and test the browser flow with disposable signers so the project keeper stays server-side.
+- Use an SPL Memo in the seller's settlement transaction alongside the lot's report hash. Judges can verify the UTF-8 JSON bytes with the browser and an ordinary explorer.
