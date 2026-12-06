@@ -33,3 +33,7 @@ Cap new commitments at 22. Serialize the actual clear instruction with four dist
 Host the public demo as a static export on GitHub Pages because the workstation's Vercel CLI is not signed in and GitHub is. The static copy carries no API key: it shows the recorded ANSEM and BONK reports and states that live pricing needs the server API. Only the built `apps/web/out` is published, in a separate `fair-exit-desk-demo` repository; the source repository stays private until the owner chooses to publish it.
 
 Fund judge wallets in the hosted demo through a `claim_test_quote` instruction on the demo pool program. A mint opts in by assigning its mint authority to the `["faucet", mint]` PDA; each wallet can claim 100 test USDC once, enforced by a `["claim", mint, wallet]` receipt. The judge pays its own devnet fee and rent, so no operator signer is exposed.
+
+Give the demo runner its own RPC fetch that retries 429 and 5xx responses with jittered backoff for about two minutes, and disable web3.js's five short retries. A fresh-clone judge run on public devnet exhausted the built-in retries mid-auction.
+
+Stand in for the judge's manual faucet visit during the final clone check by sending 0.3 devnet SOL from the project keeper to the printed disposable address. The fallback message itself was verified first.

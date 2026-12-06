@@ -1,5 +1,50 @@
 # Build progress
 
+## Final status (6 December 2026)
+
+Submission-ready. Every item in the brief is done except the ones that need the owner (listed under "You must do by hand").
+
+### What works
+
+- **Depth engine and API.** The engine discovers pools by mint, gives an admission verdict with a reason for every pool, and reads constant-product vaults and concentrated ticks and bins (Orca Whirlpool, Raydium CLMM, Meteora DLMM, top two per token) at one slot. It splits the sale optimally across admitted venues and cross-checks each size bucket against Jupiter, flagging gaps above 5%. Output carries a "partial depth" label, the excluded liquidity, a suggested reserve and an inputs hash. The recorded ANSEM and BONK numbers are in the README.
+- **Devnet programs.** Depth feed `5o62YZXBhizBKaHFKzBtbFdVhZRrqpT2wLUWbwfrE4Kf`, Fair-Exit auction `E9rRvnxncXEwwd1TZFfYyehHrzN4gAxGqkwpBDuheDnu`, demo pool and faucet `5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6`. Sealed commit and reveal, CPI price guard with pause and resume, uniform-price partial fills, a 22-bid cap enforced onchain, and settlement with the report hash and an SPL Memo.
+- **Judge mode.** `pnpm demo --judge` ran end to end from a fresh clone in a new folder, following only the README. Lot `E8eocfSgZLXGPSCbMX5d8WoEpeWK1Z9s6F1gDipNyARs` settled at a 1.1 clearing price, 10.11% above the pool dump value ([settle](https://explorer.solana.com/tx/4eFhrEqScnrzFtdP6xqSq9MhQuwVfEN1rxwCuHrCiN2wLEN7H9qwE6p1XNz9Uu2hEJAHE1oBAYLEWQX8yrjDQUia?cluster=devnet)). The clone's desk verified the reconstructed and downloaded reports and rejected a one-byte change. The public faucet refused the automated airdrop, and the run printed the documented faucet.solana.com fallback. The project keeper sent 0.3 devnet SOL to stand in for that manual step. A first rerun then hit public-RPC rate limits, which led to the patient-retry fix.
+- **Hosted demo.** https://uiriamuzu.github.io/fair-exit-desk-demo/ (static, devnet, no key). It has a settled certificate, the live lot `8Kvv2PFXdpmtjyV1itgNqPn2R5inRT1toWEmpFAE2S13` (commits until 16 Dec 2026 21:44 UTC) with a once-per-wallet 100 test-USDC faucet, the recorded ANSEM and BONK reports and the cases page. `pnpm test:desk <url>` passes against it.
+- **Product.** The "How we priced this" panel shows a depth-vs-Jupiter chart, the table, admitted and rejected pools with reasons, excluded liquidity and the inputs hash. The bidder risk card is complete, the cases page includes caveats, every data panel carries CoinGecko attribution, there are empty, loading and error states, and the layout is checked at phone width.
+- **Tests.** Both repository and fresh clone pass `pnpm check` and 22 Vitest checks. Onchain bid-cap, browser and devnet integration runs are recorded below.
+- **Secrets.** The `.local/`, `.env` and `apps/web/out/` paths are git-ignored. Gitleaks over all refs found no leaks, and `node scripts/audit-history.mjs` checked 186 historical blobs with 0 findings. No keypair or API key was ever committed. The hosted build contains no key.
+
+### Known limits
+
+- Depth is partial. In the 6 December snapshots no concentrated pool passed admission because liquidity-event evidence was missing. BONK's admitted pools return far less than Jupiter (84% gap at $1M), and the desk flags this. Bonding curves, unsupported DEXs and two-leg routes are excluded.
+- The hosted copy cannot price arbitrary mints live, because that needs the API with the CoinGecko key on a server. It shows recorded reports and says so.
+- Public devnet rate limits and faucet refusals can slow judge mode. The runner retries patiently, and a refused airdrop needs one manual faucet visit.
+- The bid cap is 22 per lot (legacy transaction without lookup tables).
+- Wallet extension prompts (Phantom, Solflare, Backpack) were not individually tested. Browser flows used disposable Wallet Standard signers.
+- The onchain guard decodes the demo pool, Raydium CLMM and Whirlpool. Third-party constant-product vaults are read offchain only.
+
+### Judge commands
+
+```sh
+pnpm install --frozen-lockfile
+pnpm demo --judge        # full devnet lifecycle with a throwaway wallet
+pnpm web                 # open the printed /certificate/<lot> URL
+pnpm check && pnpm test  # types + 22 offline tests
+pnpm desk:export && pnpm test:desk https://uiriamuzu.github.io/fair-exit-desk-demo
+```
+
+With a funded keeper (`.local/devnet-deployer.json` or `FAIR_EXIT_KEEPER_KEYPAIR`), run `node tests/feed-integration.cjs --devnet --bid-cap` for the onchain cap test, or `--live` to open a new public lot.
+
+### You must do by hand
+
+1. **Publish the source repository.** The code has no Git remote yet; only the static build is public (`uiriamuzu/fair-exit-desk-demo`). Create a GitHub repo, push `main`, and replace `<repository-url>` in the README quickstart with its URL.
+2. **Record the video** with [DEMO_SCRIPT.md](DEMO_SCRIPT.md), then fill in the Superteam form from [SUBMISSION.md](SUBMISSION.md).
+3. **Optional: a Vercel deployment with live pricing.** This needs your Vercel login and a host for `pnpm api` with your key. Steps are in [DEPLOY.md](DEPLOY.md).
+4. **Before 16 Dec 2026 21:44 UTC, or after it:** reveal and clear the live lot. Refresh its feed first with `pnpm keeper --network devnet --pool 8iSpt1QbCPjc4q9sKNgv688W6zaVqnCwPqVAzuq64k5e`. Alternatively, open a new lot with `--live`, re-export and republish (see DEPLOY.md).
+5. **Optional:** click through the live demo once with your own Phantom or Solflare devnet wallet.
+
+# Build log
+
 ## Stage 1 — passed
 
 The API, CLI, three TypeScript packages and saved Python case collector are runnable. Strict type checking and all nine Vitest tests passed on Windows. Live CLI runs on 4 December 2026 used the seven documented CoinGecko operations and mainnet RPC. Each estimate covers the admitted constant-product venues only.
@@ -45,17 +90,6 @@ Run `pnpm api` and `pnpm web` in separate terminals. The browser requests mainne
 A fresh Windows clone installed the frozen lockfile and ran the judge quickstart with the configured devnet signer outside the clone. It started without a copied `.env`, local build products or program keypairs. The five-bidder auction settled in lot `AbVhUN4Yt9aUqCrsqQ8wGXSTG58RAtsW14JNNWAFDbCc`. The certificate SHA-256 was `82c135e7c0ef475fea4cf847a14f2f26e23dc767634ac284b8e6e73cadbed85b`. The fresh web server accepted the downloaded report, rejected a one-byte modification and matched the report reconstructed from the lot. [Settlement and memo](https://explorer.solana.com/tx/34168ovibEnspVLT52Lq2rZpD49cyDVYJxQG7Zuu9vd46ZeHJ3k5DpLwLSrfY3qYBar6k6ThJTZ6xmbY4G76BSf6?cluster=devnet)
 
 The real ANSEM web lookup initially hit the proxy's 30-second timeout. After the fix it displayed all four curve sizes from 2,734 discovered pools, the attribution and the inputs hash. Windows strict TypeScript checks, 10 Vitest tests and the optimized Next build passed. Gitleaks 8.30.1 scanned Git history with three exact historical public-mint fingerprints excluded.
-
-### Known limits
-
-- Only constant-product pools contribute executable proceeds. CLMM and Whirlpool spot reads work. Tick traversal, Meteora, bonding curves, Token-2022 transfer hooks/fees, and conversion routes beyond SOL, USDC and USDT remain future work.
-- The onchain constant-product guard supports the demo pool. Third-party constant-product vault decoding runs offchain. Archived reserve history and backtested health rules remain future work. Health uses observed flows and reports missing coverage.
-- Browser clearing uses legacy transactions. A large list of bid accounts can require an address lookup table. Five bidders were tested end to end. Wallet Standard browser tests used disposable signers. Individual wallet extension prompts remain untested.
-- The live demo uses the configured, funded devnet keeper. Public viewers can verify existing certificates without the signer. Devnet test tokens have no CoinGecko reference price or holder-concentration history. The demo uses SPL Memo attestations.
-
-### Judge commands
-
-From a fresh clone on the project workstation, use the four PowerShell commands in [README](README.md#judge-quickstart). `pnpm demo` prints the create, pause, resume, clear, settle and certificate links. `pnpm web` serves the report verifier. Run `pnpm api` in a separate terminal to enable mainnet pricing with the ignored CoinGecko configuration.
 
 ## Mainnet depth cross-check
 
