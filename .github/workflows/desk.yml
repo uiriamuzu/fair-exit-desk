@@ -1,0 +1,73 @@
+# Verifies every push, and keeps the hosted desk's exit reports fresh.
+# The CoinGecko key lives only in the CG_API_KEY repository secret: the job prices
+# tokens server-side and publishes the resulting JSON, never the key.
+name: Desk
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Price the token list (mainnet, read-only)
+        # A failed run keeps the committed snapshot rather than blocking the deploy.
+        continue-on-error: true
+        env:
+          CG_API_KEY: ${{ secrets.CG_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+        run: pnpm reports
+      - run: pnpm desk:export /${{ github.event.repository.name }}
+      - name: Refuse to publish if the key reached the build
+        env:
+          CG_API_KEY: ${{ secrets.CG_API_KEY }}
+        run: |
+          test -n "$CG_API_KEY" || { echo "CG_API_KEY secret is not set"; exit 1; }
+          if grep -rqF -- "$CG_API_KEY" apps/web/out; then echo "API key found in build output"; exit 1; fi
+          echo "No key in apps/web/out"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/out
+      - id: deploy
+        uses: actions/deploy-pages@v4
