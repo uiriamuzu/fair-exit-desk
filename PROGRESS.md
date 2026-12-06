@@ -40,6 +40,19 @@ Run `pnpm api` and `pnpm web` in separate terminals. The browser requests mainne
 
 `pnpm demo` created and settled a fresh five-bidder devnet auction. The settlement carries an SPL Memo containing the SHA-256 of the exact JSON report bytes. The runner independently read back both the lot hash and the memo. For lot `HZCvQH9zrxFca5H2RmsfKdPpsJJ3BpiE6t9wsbWWQZxV` the digest was `f9df8ea1bfe87c2e23f9c40067b3fc8c4fb3fc4a92d83288746d20d652395aa1`. The CLI printed create, pause, resume, clear, settle and certificate links. [Settlement and memo](https://explorer.solana.com/tx/4ur91RWefzb1vJGMYYSrriQBH2M7dYC7gGc5ECCruv1XhEmfPwE8JTwedYtyc8yse6ePR4geFFS1AinAbPdCnkKj?cluster=devnet)
 
-## Stage 6 — pending
+## Stage 6 — complete
 
-The fresh clone uses the judge quickstart in README.
+A fresh Windows clone installed the frozen lockfile and ran the judge quickstart with the configured devnet signer outside the clone. It started without a copied `.env`, local build products or program keypairs. The five-bidder auction settled in lot `AbVhUN4Yt9aUqCrsqQ8wGXSTG58RAtsW14JNNWAFDbCc`. The certificate SHA-256 was `82c135e7c0ef475fea4cf847a14f2f26e23dc767634ac284b8e6e73cadbed85b`. The fresh web server accepted the downloaded report, rejected a one-byte modification and matched the report reconstructed from the lot. [Settlement and memo](https://explorer.solana.com/tx/34168ovibEnspVLT52Lq2rZpD49cyDVYJxQG7Zuu9vd46ZeHJ3k5DpLwLSrfY3qYBar6k6ThJTZ6xmbY4G76BSf6?cluster=devnet)
+
+The real ANSEM web lookup initially hit the proxy's 30-second timeout. After the fix it displayed all four curve sizes from 2,734 discovered pools, the attribution and the inputs hash. Windows strict TypeScript checks, 10 Vitest tests and the optimized Next build passed. Gitleaks 8.30.1 scanned Git history with three exact historical public-mint fingerprints excluded.
+
+### Known limits
+
+- Only constant-product pools contribute executable proceeds. CLMM and Whirlpool spot reads work. Tick traversal, Meteora, bonding curves, Token-2022 transfer hooks/fees, and conversion routes beyond SOL, USDC and USDT remain future work.
+- The onchain constant-product guard supports the demo pool. Third-party constant-product vault decoding runs offchain. Archived reserve history and backtested health rules remain future work. Health uses observed flows and reports missing coverage.
+- Browser clearing uses legacy transactions. A large list of bid accounts can require an address lookup table. Five bidders were tested end to end. Wallet Standard browser tests used disposable signers. Individual wallet extension prompts remain untested.
+- The live demo uses the configured, funded devnet keeper. Public viewers can verify existing certificates without the signer. Devnet test tokens have no CoinGecko reference price or holder-concentration history. The demo uses SPL Memo attestations.
+
+### Judge commands
+
+From a fresh clone on the project workstation, use the four PowerShell commands in [README](README.md#judge-quickstart). `pnpm demo` prints the create, pause, resume, clear, settle and certificate links. `pnpm web` serves the report verifier. Run `pnpm api` in a separate terminal to enable mainnet pricing with the ignored CoinGecko configuration.

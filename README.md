@@ -33,33 +33,65 @@ Fastify binds to loopback on port 8787. Use `GET /depth/:mint`, `GET /health/:mi
 
 ## Pricing
 
-```text
-CLI → local Fastify API → Depth engine → CoinGecko Pro via cg-client
-                                      → mainnet RPC via pool-reader
-                       ← pool decisions, snapshot hash, curve and reserve
+```mermaid
+flowchart LR
+  UI[Web desk] --> API[Fastify pricing API]
+  CLI[Depth CLI] --> API
+  API --> Engine[Depth engine]
+  Engine --> CG[CoinGecko Pro]
+  Engine --> RPC[Mainnet pool RPC]
+  Keeper[Keeper] --> Feed[Devnet Depth feed]
+  Pool[Devnet test pool] --> Feed
+  UI --> Auction[Devnet auction]
+  Auction -->|CPI check| Feed
+  Auction -->|settle| Certificate[Lot hash and SPL Memo]
 ```
 
 Pool discovery follows mint relationships. Admission examines pool age, GeckoTerminal score, reserve versus volume, anomalous trades in the last hour and liquidity removals in the last day. Live or unknown authorities appear as flags. Pools must pay out SOL, USDC or USDT for a supported USD conversion. CLMM accounts supply spot observations. Executable curves use constant-product pools, vault balances, fee accounts and a per-pool RPC slot. The optimizer equates marginal proceeds across the venues it uses. Outputs are indicative USD conversions of the quote assets before network costs.
 
 The reference is the mean close across 30 consecutive completed one-minute candles in USD from the highest-volume admitted pool with complete recent data. Health compares recent hourly volume to the preceding 23-hour average and assesses withdrawal velocity and the reserve trend implied by net LP flows. Unavailable inputs produce missing values or explicit pool rejections.
 
-| CoinGecko Pro operation | Purpose |
-| --- | --- |
-| Search pools | Discover case candidates by name |
-| Token pools | Enumerate real mint pairs and read turnover, age and quote conversion |
-| Pool by address | Inspect pool metadata and pair identities |
-| Pool OHLCV | Calculate TWAP and case-window drawdown |
-| Pool trades/range | Measure anomalous share and aggregate historical sells |
-| Token info | Read gt_score, holder distribution and the mint/freeze authority flags |
-| Pool liquidity_events | Inspect 24-hour LP adds and removals |
+CoinGecko Pro requests use `https://pro-api.coingecko.com/api/v3` and the `x-cg-pro-api-key` header. In this table `N` is `/onchain/networks/solana`. The API and the keeper own the server-side client.
 
-Data: CoinGecko. Only derived risk values and hashes are intended for onchain storage.
+| CoinGecko Pro GET path | Purpose |
+| --- | --- |
+| `/onchain/search/pools` | Discover case candidates by name |
+| `N/tokens/{mint}/pools` | Page through pairs and check the base and quote token relationships against the requested mint |
+| `N/pools/{pool}` | Inspect pool metadata and pair identities |
+| `N/pools/{pool}/ohlcv/minute` | Read `ohlcv_list` for the TWAP and case-window drawdown |
+| `N/pools/{pool}/trades/range` | Pass `from`, `to` and successive cursors. Count `is_anomalous` with `include_anomalous=true` |
+| `N/tokens/{mint}/info` | Read `gt_score`, `mint_authority`, `freeze_authority` and `holders.distribution_percentage.top_10` when available |
+| `N/pools/{pool}/liquidity_events` | Page through LP events and filter the last 24 hours using `block_timestamp`, `kind` and `volume_in_usd` |
+
+Data: CoinGecko. Trade and liquidity-event pagination follow `meta.next_cursor` to null. Liquidity events do not take the trade endpoint's time-range parameters. Some pools return HTTP 400 for liquidity events. Coverage and rejection reasons record which inputs were available.
+
+**Licence and onchain storage.** CoinGecko reference prices, OHLCV and raw market observations stay offchain. The feed stores the pool-derived spot, bands, depth buckets, health and input hashes. The auction records its reserve, dump-value hint and settlement hash.
 
 ## Cases
 
-See the saved [case table and caveats](cases/SUMMARY.md).
+The top seller is the wallet with the highest recorded USD proceeds from selling the token in the listed pool and window. Loss is the value of its tokens at the pre-event price minus its actual proceeds. A negative loss means the wallet received more than that benchmark.
+
+| Case | Solana pool | Window (UTC) | Pre-event price (USD/token) | Lowest price (USD/token) | Drawdown from pre-event price | Top seller tokens sold | USD received | Loss vs. pre-event value (USD) | Loss (%) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [ANSEM](cases/ansem.json) | `FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC` | 24 Nov 2026 10:00 – 12:00 | 0.02004565 | 0.01362749 | -32.0% | 6,120,458.90 | 121,305.13 | 1,383.47 | 1.1% |
+| [WhiteWhale](cases/whitewhale.json) | `4qxSqMh6iEdbdvtMp8r5MK2psAGKNk57PfGeVo2VhczQ` | 19 Jan 2026 18:00 – 20 Jan 2026 06:00 | 0.03843164 | 0.03459056 | -10.0% | 2,221,458.19 | 86,085.29 | -711.01 | -0.8% |
+| [BONK](cases/bonk.json) | `5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9` | 6 Jul 2026 06:00 – 7 Jul 2026 18:00 | 0.000004789703 | 0.000004067436 | -15.1% | 18,933,009,025.11 | 82,657.85 | 8,025.64 | 8.9% |
+
+Data: CoinGecko API (GeckoTerminal)
+
+## Caveats
+
+- The loss includes market movement caused by other traders. These figures cannot isolate the seller's own slippage.
+- The link between each top-seller wallet and the reported incident remains unverified.
+- Most of the drained BONK treasury tokens were sold outside the pool shown here.
 
 ## Depth feed
+
+| Devnet program | Program ID |
+| --- | --- |
+| Depth feed | [5o62YZXBhizBKaHFKzBtbFdVhZRrqpT2wLUWbwfrE4Kf](https://explorer.solana.com/address/5o62YZXBhizBKaHFKzBtbFdVhZRrqpT2wLUWbwfrE4Kf?cluster=devnet) |
+| Demo constant-product pool | [5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6](https://explorer.solana.com/address/5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6?cluster=devnet) |
+| Fair-Exit auction | [E9rRvnxncXEwwd1TZFfYyehHrzN4gAxGqkwpBDuheDnu](https://explorer.solana.com/address/E9rRvnxncXEwwd1TZFfYyehHrzN4gAxGqkwpBDuheDnu?cluster=devnet) |
 
 The keeper's mainnet-read mode prints the observed pricing inputs and a proposed feed for each settlement mint. A proposal includes a liquidity-weighted median of onchain spots, a band, three depth buckets in token atoms, health and an inputs hash. Run `pnpm keeper --network mainnet-read <mint>` from the repo root.
 
@@ -80,6 +112,14 @@ For devnet, use Agave 4.4.2 and cargo-build-sbf 4.6.0 on PATH in WSL. Run `bash 
 `fair_exit` escrows base tokens in a lot PDA and quote deposits in a separate SPL vault. Each of up to 32 bidders commits a SHA-256 digest of the little-endian u64 price, little-endian u64 quantity in token atoms, 32-byte salt, and bidder public key. Identical prices fill in commitment order. Every winning bid pays the lowest filled price. The seller can collect proceeds independently of when bidders claim.
 
 The guard checks the live pool at creation and clearing. A failed risk check during the auction pauses the lot. The five-bid integration run exercises partial allocation, pause and resume, wrong salt, insufficient deposit, below-reserve cancellation, forfeiture, and protection against double settlement. Run `anchor test` locally or `node tests/feed-integration.cjs --devnet --auction` against the deployed programs with the project keeper.
+
+## Prior art
+
+The build brief credits the Noir Stealth Auctions design as a sealed-bid reference. Metaplex Genesis describes uniform-price bidding for token launches. Fair-Exit applies uniform clearing to a holder's secondary sale, benchmarks the reserve against an executable pool curve and checks the live pool price before clearing. The settlement memo binds those inputs to a downloadable report. [Metaplex Genesis uniform-price auction](https://www.metaplex.com/docs/smart-contracts/genesis/uniform-price-auction)
+
+## Verification
+
+Run `pnpm check`, `pnpm test` and `pnpm --filter @fair-exit/web build` on Windows. Run `anchor test` in WSL for the pool, feed and auction integration suites. With the project keeper and a local web server running, `node tests/browser-devnet.cjs` exercises two disposable wallets in Edge. `gitleaks detect --redact` scans the Git history. Its three fingerprint exceptions identify the historical public token-mint fields in the case files.
 
 ## Future work
 

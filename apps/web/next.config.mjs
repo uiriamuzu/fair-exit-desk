@@ -7,7 +7,8 @@ const root = path.resolve(
 export default {
   allowedDevOrigins: ["127.0.0.1"],
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // A cold mint lookup walks every pool page and can take several minutes.
+  experimental: { agentUpgrade: false, proxyTimeout: 600_000 },
   outputFileTracingRoot: root,
   webpack(config) {
     config.resolve.fallback = {
