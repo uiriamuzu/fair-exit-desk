@@ -59,6 +59,12 @@ async function run() {
     const alert = page.locator("p[role=alert]:not(#__next-route-announcer__)");
     await alert.waitFor({ timeout: 10000 });
     console.log("Live pricing shows an explicit error state:", (await alert.innerText()).slice(0, 80));
+    // "Open a lot" navigates to the lot page on both server and static builds.
+    await page.getByLabel("Lot address").fill(live.lot);
+    await page.getByRole("button", { name: "View auction" }).click();
+    await page.waitForURL(/lots\/|view-lot/, { timeout: 15000 });
+    await page.getByRole("heading", { name: "Auction lot" }).waitFor({ timeout: 60000 });
+    console.log("Open-a-lot form reached", page.url());
     // Settled auction certificate verifies against the onchain hash.
     await page.goto(base + "/view-certificate/?lot=" + settled);
     await page.getByRole("button", { name: "Verify report" }).click({ timeout: 60000 });

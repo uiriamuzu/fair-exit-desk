@@ -167,7 +167,7 @@ export default function Desk() {
               onSubmit={(e) => {
                 e.preventDefault();
                 try {
-                  void router.push("/lots/" + address(lot).toBase58());
+                  void router.push(lotHref(address(lot).toBase58()));
                 } catch {
                   setErr("Invalid lot address");
                 }
@@ -184,7 +184,7 @@ export default function Desk() {
               <button className="secondary">View auction</button>
             </form>
             <p>
-              <Link href="/lots/2TMtJZSpH5aSBifZcPeuPLMYDDk9NXHZdcEWcSzoBg4X">
+              <Link href={lotHref("2TMtJZSpH5aSBifZcPeuPLMYDDk9NXHZdcEWcSzoBg4X")}>
                 View the settled five-bidder auction →
               </Link>
             </p>

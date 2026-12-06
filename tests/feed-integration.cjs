@@ -17,7 +17,7 @@ const { createHash } = require("node:crypto");
 const bn = (n) => new anchor.BN(String(n));
 const devnet = process.argv.includes("--devnet");
 const rpc = devnet
-  ? "https://api.devnet.solana.com"
+  ? process.env.DEVNET_RPC_URL || "https://api.devnet.solana.com"
   : process.env.ANCHOR_PROVIDER_URL || "http://127.0.0.1:8899";
 const commitment = "confirmed";
 const judge = process.argv.includes('--judge');
