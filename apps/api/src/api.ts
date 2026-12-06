@@ -1,5 +1,5 @@
 import Fastify from "fastify";
-import { crossCheck } from "./jupiter";
+import { crossCheck, USDC } from "./jupiter";
 import { PublicKey, Connection } from "@solana/web3.js";
 import { config } from "dotenv";
 import { fileURLToPath } from "node:url";
@@ -55,8 +55,12 @@ export function createApi() {
             coverage: output.healthCoverage,
             attribution: output.attribution,
           };
+        // Without a token/USDC pool, take USDC/USD from CoinGecko's onchain price.
+        const usdcUsd =
+          snapshot.usdcUsd ??
+          (await market.tokenPriceUsd(USDC).catch(() => null));
         const check = (atoms: string | null, model: number | null | undefined) =>
-          crossCheck(mint, atoms, model ?? null, snapshot.usdcUsd);
+          crossCheck(mint, atoms, model ?? null, usdcUsd);
         const [curve, lot] = await Promise.all([
           Promise.all(output.curve.map((row) => check(row.atoms, row.quote?.usdOut))),
           check(output.reserve.atoms, output.reserve.dumpValueUsd),

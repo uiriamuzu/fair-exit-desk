@@ -12,3 +12,18 @@ test("no estimate at all stays missing instead of zero", () => {
   expect(bestRoute(null, null)).toEqual({ usd: null, source: null, vettedSharePct: null });
   expect(bestRoute(undefined, jup(1000))).toEqual({ usd: 1000, source: "jupiter", vettedSharePct: null });
 });
+import { twap } from "./index";
+const end = 1_800_000_000 - (1_800_000_000 % 60);
+const candle = (minutesAgo: number, close: number) => [end - 60 * minutesAgo, close, close, close, close, 1];
+test("a full window of minute closes averages them", () => {
+  expect(twap(Array.from({ length: 30 }, (_, i) => candle(30 - i, 1)), end, 30, 5)).toBe(1);
+});
+test("quiet minutes carry the previous close forward", () => {
+  // Price 1 for the first 20 minutes, then a trade at 2 that holds for the last 10.
+  const c = [candle(40, 1), candle(30, 1), candle(25, 1), candle(22, 1), candle(21, 1), candle(10, 2)];
+  expect(twap(c, end, 30, 5)).toBeCloseTo((20 * 1 + 10 * 2) / 30, 10);
+});
+test("too few traded minutes in the window gives no TWAP", () => {
+  expect(twap([candle(3, 1), candle(2, 1)], end, 30, 5)).toBeNull();
+  expect(twap(Array.from({ length: 10 }, (_, i) => candle(60 - i, 1)), end, 30, 5)).toBeNull();
+});

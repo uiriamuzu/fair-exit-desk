@@ -39,26 +39,32 @@ async function run() {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     page.on("pageerror", (e) => errors.push(String(e)));
-    // Seller view: recorded mainnet report with the Jupiter cross-check and attribution.
+    // Seller view: the hosted desk opens the latest precomputed ANSEM report and
+    // lists every token in the snapshot.
     await page.goto(base + "/");
-    await page.getByRole("button", { name: "Recorded ANSEM" }).click();
     await page.getByText("How we priced this").waitFor({ timeout: 30000 });
-    assert.ok(await page.getByText("Jupiter USD").count(), "Jupiter column");
-    assert.ok(await page.getByText("Data: CoinGecko").count(), "CoinGecko attribution");
+    assert.ok(await page.getByRole("status").filter({ hasText: /ANSEM report · priced/ }).count(), "ANSEM report opened by default");
+    assert.ok(await page.getByRole("columnheader", { name: "Best route" }).count(), "Best-route column");
+    assert.ok(await page.getByText("Data provided by CoinGecko").count(), "CoinGecko attribution");
     assert.match(await page.locator("body").innerText(), /admitted of \d[\d,]* pools found/);
-    assert.ok(await page.getByText("Partial depth.").count(), "Partial depth label");
+    assert.ok(await page.getByText("Two numbers, one truth.").count(), "Best route versus vetted pools note");
     assert.ok(await page.getByRole("heading", { name: /Rejected pools \(\d+\)/ }).count(), "Rejected pool summary");
     await page.locator("figure.depthchart rect").nth(2).focus();
     assert.match(await page.locator(".chart-tip").innerText(), /\$100k sale · pools [\d.]+% · Jupiter [\d.]+%/);
+    const rows = await page.locator(".snapshot tbody tr").count();
+    assert.ok(rows >= 5, "Snapshot lists at least five tokens (" + rows + ")");
+    await page.locator(".snapshot").getByRole("button", { name: "BONK", exact: true }).click();
+    await page.getByRole("status").filter({ hasText: /BONK report · priced/ }).waitFor({ timeout: 30000 });
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(width <= 400, "No horizontal page overflow on a phone viewport (" + width + "px)");
-    console.log("Recorded ANSEM report rendered on a 390px viewport");
-    // Hosted page cannot reach the private pricing API and must say so.
-    await page.getByRole("textbox").first().fill("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263");
+    console.log("Snapshot of", rows, "tokens; ANSEM and BONK reports rendered on a 390px viewport");
+    // A mint outside the snapshot needs the local API, and the hosted page says so.
+    await page.getByLabel("Pricing mint").fill("Gh9ZwEmdLJ8DscKNTkTqPbNwLNNBjuSzaG9Vp2KGtKJr");
     await page.getByRole("button", { name: /Price the block/ }).click();
     const alert = page.locator("p[role=alert]:not(#__next-route-announcer__)");
     await alert.waitFor({ timeout: 10000 });
-    console.log("Live pricing shows an explicit error state:", (await alert.innerText()).slice(0, 80));
+    assert.match(await alert.innerText(), /not in the latest snapshot/);
+    console.log("Unlisted mint shows an explicit error state:", (await alert.innerText()).slice(0, 80));
     // "Open a lot" navigates to the lot page on both server and static builds.
     await page.getByLabel("Lot address").fill(live.lot);
     await page.getByRole("button", { name: "View auction" }).click();

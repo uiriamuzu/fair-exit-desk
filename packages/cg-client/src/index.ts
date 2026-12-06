@@ -26,6 +26,7 @@ export type Pool = z.infer<typeof pool>;
 const info = z.object({
   address: z.string(),
   gt_score: field,
+  decimals: field,
   mint_authority: z.string().nullish(),
   freeze_authority: z.string().nullish(),
   holders: z
@@ -177,6 +178,19 @@ export class CoinGecko {
       ),
     );
     return Object.assign(found, { truncated, pagesRead: read });
+  }
+  // CoinGecko's onchain USD price for one token (used for the USDC/USD rate when
+  // the priced token has no USDC pool of its own).
+  async tokenPriceUsd(mint: string) {
+    const { data } = await this.get(
+      "/onchain/simple/networks/solana/token_price/" + addr(mint),
+      z.object({
+        data: z.object({
+          attributes: z.object({ token_prices: z.record(z.string(), field) }),
+        }),
+      }),
+    );
+    return data.attributes.token_prices[mint] ?? null;
   }
   async poolInfo(address: string) {
     return (

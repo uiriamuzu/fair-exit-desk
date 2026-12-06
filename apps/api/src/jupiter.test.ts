@@ -10,3 +10,8 @@ it('keeps nominal USDC when the USD conversion is missing',async()=>{
  const q=await crossCheck('mint','12345678901234567',1,null,response('1000000'));
  expect(q.usdcOut).toBe(1);expect(q.usdOut).toBeNull();expect(q.flag).toBeNull();
 });
+it('reports an unroutable size as no route rather than an HTTP error',async()=>{
+ const http=vi.fn().mockResolvedValue(Response.json({error:'No routes found',errorCode:'NO_ROUTES_FOUND'},{status:400}));
+ const q=await crossCheck('mint','12345678901234567',null,1,http);
+ expect(q.usdOut).toBeNull();expect(q.reason).toBe('No route can fill this size');
+});

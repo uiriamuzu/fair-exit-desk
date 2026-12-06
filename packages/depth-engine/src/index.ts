@@ -72,8 +72,29 @@ type Decision = {
   addedUsd?: number;
   lastLpActivity?: number;
   volume1: number | null;
+  tokenUsd: number | null;
   side: "base" | "quote";
 };
+// Time-weighted mean of minute closes over the window ending at `end`. Minutes without
+// trades carry the previous close forward. Needs enough traded minutes inside the window.
+export function twap(candles: number[][], end: number, minutes: number, minObserved: number) {
+  const start = end - 60 * minutes;
+  const sorted = candles.filter((c) => c[0] < end && c[4] > 0).sort((a, b) => a[0] - b[0]);
+  const inside = sorted.filter((c) => c[0] >= start);
+  if (inside.length < minObserved) return null;
+  let i = 0,
+    last: number | null = null,
+    sum = 0,
+    n = 0;
+  for (let m = start; m < end; m += 60) {
+    while (i < sorted.length && sorted[i][0] <= m) last = sorted[i++][4];
+    if (last !== null) {
+      sum += last;
+      n++;
+    }
+  }
+  return n >= minObserved ? sum / n : null;
+}
 async function mapLimit<T, R>(items: T[], fn: (x: T) => Promise<R>, limit = 3) {
   let index = 0;
   const results: R[] = [];
@@ -133,6 +154,7 @@ export class DepthEngine {
         evidence,
         reasons: reject(evidence),
         volume1: a.volume_usd.h1,
+        tokenUsd: side === "base" ? a.base_token_price_usd : a.quote_token_price_usd,
       };
       const settlement = (
         side === "base"
@@ -264,6 +286,7 @@ export class DepthEngine {
       address: string;
       usd: number;
       candles: number[][];
+      method: "twap" | "pool price";
     } = null;
     const end = Math.floor(now / 60) * 60;
     for (const source of sources) {
@@ -277,23 +300,20 @@ export class DepthEngine {
       )
         .filter((c) => c[0] < end)
         .sort((a, b) => a[0] - b[0]);
-      const latest = candles.at(-1)?.[0];
-      if (
-        latest !== undefined &&
-        end - latest <= 60 * rules.maxCandleLagMinutes &&
-        candles.length === rules.twapMinutes &&
-        candles.every(
-          (c, i) =>
-            c[0] === latest - 60 * (rules.twapMinutes - 1 - i) && c[4] > 0,
-        )
-      ) {
-        reference = {
-          address: source.address,
-          usd: candles.reduce((sum, c) => sum + c[4], 0) / candles.length,
-          candles,
-        };
+      const usd = twap(candles, end, rules.twapMinutes, rules.minTwapCandles);
+      if (usd !== null) {
+        reference = { address: source.address, usd, candles, method: "twap" };
         break;
       }
+    }
+    // Quiet pools may not trade often enough for a TWAP. Size the curve from
+    // CoinGecko's current pool price instead, and label the method in the report.
+    if (!reference) {
+      const priced = [...sources, ...pools.filter((p) => !p.venue)]
+        .filter((p) => p.tokenUsd && p.tokenUsd > 0 && p.evidence.volume24)
+        .sort((a, b) => b.evidence.volume24! - a.evidence.volume24!)[0];
+      if (priced)
+        reference = { address: priced.address, usd: priced.tokenUsd!, candles: [], method: "pool price" };
     }
     const observed = pools.filter(
       (p) =>
@@ -418,11 +438,12 @@ export function report(
   const venues = s.pools.flatMap((p) => (p.venue ? [p.venue] : []));
   const referenceUsd = s.reference?.usd ?? null;
   const snapshot = s.pools.find((p) => p.snapshot)?.snapshot;
+  // Pool state is authoritative; token metadata covers mints with no admitted pool.
   const decimals = snapshot
     ? snapshot.mintA === s.mint
       ? snapshot.decimalsA
       : snapshot.decimalsB
-    : null;
+    : (s.info.decimals ?? null);
   const toAtoms = (qty: number | null) =>
     qty !== null && qty > 0 && qty < 1e21 && decimals !== null
       ? qty
@@ -473,6 +494,7 @@ export function report(
     holders: s.info.holders ?? null,
     referenceUsd,
     referencePool: s.reference?.address ?? null,
+    referenceMethod: s.reference?.method ?? null,
     curve,
     reserve: {
       tokenAmount: qty,

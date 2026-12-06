@@ -338,3 +338,8 @@ dl.risk dd { margin: 0; overflow-wrap: anywhere; }
 .depthchart figcaption { padding-right: 4px; }
 .reasons span { overflow-wrap: anywhere; min-width: 0; }
 details .source { white-space: normal; display: block; }
+.snapshot { margin-top: 20px; border-top: 1px solid #e3e6dc; padding-top: 8px; }
+.snapshot table { width: 100%; font-size: 14px; }
+.snapshot td small { display: block; color: #6a7a6c; }
+button.linkish { background: none; border: 0; padding: 0; min-height: 44px; color: #1f5fae; text-decoration: underline; font-weight: 600; cursor: pointer; }
+button.linkish:disabled { color: #6a7a6c; cursor: wait; }

@@ -81,6 +81,7 @@ test("copycat mints stay out of the snapshot and reserve audit", async () => {
     tokenInfo: async () => ({
       address: "real",
       gt_score: 80,
+      decimals: 6,
       mint_authority: "yes",
       freeze_authority: "no",
     }),

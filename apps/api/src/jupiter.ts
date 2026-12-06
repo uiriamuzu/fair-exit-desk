@@ -27,7 +27,15 @@ export async function crossCheck(
   }).toString();
   try {
     const response = await http(url, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw Error("Jupiter HTTP " + response.status);
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      // Jupiter answers 400 NO_ROUTES_FOUND when no route can absorb the amount.
+      throw Error(
+        body?.errorCode === "NO_ROUTES_FOUND" || body?.errorCode === "COULD_NOT_FIND_ANY_ROUTE"
+          ? "No route can fill this size"
+          : "Jupiter HTTP " + response.status,
+      );
+    }
     const q = await response.json();
     if (
       q.inputMint !== mint ||

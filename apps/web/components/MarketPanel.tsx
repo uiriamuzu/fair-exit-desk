@@ -1,6 +1,6 @@
 import { Attribution } from "./Attribution";
 import {basePath} from "../lib/links";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DepthChart } from "./DepthChart";
 import type { report } from "@fair-exit/depth-engine";
 export type Pricing = ReturnType<typeof report>;
@@ -16,6 +16,21 @@ const usd = (n: number | null | undefined) =>
 // Collapse per-pool error details so the summary counts group like reasons together.
 export const reasonGroup = (r: string) =>
   r.replace(/^CoinGecko HTTP (\d+) for .*liquidity_events$/, "Liquidity history unavailable (CoinGecko HTTP $1)");
+type Snapshot = {
+  generatedAt: number;
+  tokens: {
+    mint: string;
+    symbol: string;
+    name: string;
+    source: "watchlist" | "trending";
+    admitted: number;
+    poolsScanned: number;
+    lostPct: Record<string, number | null>;
+    noRoute?: number[];
+    stale?: boolean;
+  }[];
+};
+const pct = (n: number | null | undefined) => (n == null ? "Not enough data" : n.toFixed(1) + "%");
 export function MarketPanel({
   defaultMint = ANSEM,
   onLoad,
@@ -29,7 +44,8 @@ export function MarketPanel({
     [err, setErr] = useState(""),
     [p, setP] = useState<Pricing | null>(null);
   const [example, setExample] = useState(""),
-    [shown, setShown] = useState(10);
+    [shown, setShown] = useState(10),
+    [snap, setSnap] = useState<Snapshot | null>(null);
   const pools = p?.howWePricedThis.pools ?? [];
   const admitted = pools.filter((v) => !v.reasons.length);
   const excluded = pools
@@ -40,22 +56,47 @@ export function MarketPanel({
       .flatMap((v) => v.reasons.map(reasonGroup))
       .reduce<Record<string, number>>((m, r) => ((m[r] = (m[r] ?? 0) + 1), m), {}),
   ).sort((a, b) => b[1] - a[1]);
-  async function load(sample?:'ansem'|'bonk') {
-    setBusy(true);setExample('');setShown(10);
+  // Precomputed reports: the hosted desk has no API key, so a scheduled job prices
+  // a token list server-side and publishes the results as static files.
+  useEffect(() => {
+    fetch(basePath + "/reports/index.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: Snapshot | null) => {
+        if (!d) return;
+        setSnap(d);
+        const first = d.tokens.find((t) => t.mint === defaultMint);
+        if (basePath && first) void load(first.mint, first.symbol);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  async function load(saved?: string, symbol?: string) {
+    setBusy(true);
+    setExample("");
+    setShown(10);
     setErr("");
     setP(null);
     try {
-      if(basePath&&!sample)throw Error("Live pricing runs on the local API. Select a recorded mainnet example below.");
+      const want = saved ?? mint.trim();
+      const listed = snap?.tokens.find((t) => t.mint === want);
+      if (basePath && !saved) {
+        if (qty) throw Error("Custom sell amounts need live pricing, which runs on the local API (see README). Clear the amount to open the latest report.");
+        if (!listed) throw Error("This mint is not in the latest snapshot. Live pricing of any mint runs on the local API (see README); pick a token from the list below.");
+      }
+      const fromSnapshot = !!saved || (basePath && listed);
       const res = await fetch(
-        sample ? basePath+"/examples/"+sample+".json" : "/pricing/depth/" +
-          encodeURIComponent(mint.trim()) +
-          (qty ? "?amount=" + encodeURIComponent(qty) : ""),
+        fromSnapshot
+          ? basePath + "/reports/" + want + ".json"
+          : "/pricing/depth/" + encodeURIComponent(want) + (qty ? "?amount=" + encodeURIComponent(qty) : ""),
       );
-      if(!res.ok)throw Error('Pricing service unavailable (HTTP '+res.status+'). You can open a recorded example below.');
+      if (!res.ok) throw Error("Pricing service unavailable (HTTP " + res.status + "). Open a token from the latest snapshot below.");
       const d = await res.json();
-      if (!res.ok) throw Error(d.message || d.error || "Pricing unavailable");
       setP(d);
-      if(sample){setExample(sample.toUpperCase());setMint(d.mint);setQty('')}
+      if (fromSnapshot) {
+        setExample(symbol ?? listed?.symbol ?? "Saved");
+        setMint(d.mint);
+        setQty("");
+      }
       onLoad?.(d);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
@@ -63,6 +104,12 @@ export function MarketPanel({
       setBusy(false);
     }
   }
+  // Worst exits first; a size no route can fill ranks above any measured loss.
+  const rank = (t: Snapshot["tokens"][number]) =>
+    t.noRoute?.includes(100000) ? 101 : (t.lostPct["100000"] ?? -1);
+  const ranked = [...(snap?.tokens ?? [])].sort(
+    (a, b) => rank(b) - rank(a),
+  );
   return (
     <section className="panel">
       <div className="panelhead">
@@ -99,18 +146,21 @@ export function MarketPanel({
           {busy ? "Reading pools…" : "Price the block"}
         </button>
       </form>
-      <div className="actions"><button type="button" disabled={busy} onClick={()=>load('ansem')}>Recorded ANSEM</button><button type="button" disabled={busy} onClick={()=>load('bonk')}>Recorded BONK</button></div>
-      {example&&<p role="status">Recorded {example} snapshot · {new Date(p!.asOf*1000).toUTCString()}</p>}
+      {example && p && (
+        <p role="status">
+          {example} report · priced {new Date(p.asOf * 1000).toUTCString()}
+        </p>
+      )}
       {err && <p role="alert">{err}</p>}
       {busy && (
         <p role="status" className="skeleton">
-          Reading pools, vaults, ticks and Jupiter quotes. A cold lookup pages
-          through every pool and can take several minutes.
+          Reading pools, vaults, ticks and Jupiter quotes. A cold lookup
+          takes about half a minute.
         </p>
       )}
       {!p && !busy && !err && (
         <p className="skeleton">
-          No report yet. Price a mint, or open a recorded mainnet example.
+          No report yet. Price a mint, or open one from the latest snapshot.
         </p>
       )}
       {p && (
@@ -134,6 +184,7 @@ export function MarketPanel({
             <div>
               <small>Reference per token</small>
               <strong>{usd(p.referenceUsd)}</strong>
+              <small>{p.referenceMethod === "pool price" ? "Latest price of the busiest pool (too few trades for a 30-minute average)" : "30-minute average price from the busiest admitted pool"}</small>
             </div>
             <div>
               <small>Auction reserve (beat the best route)</small>
@@ -264,6 +315,44 @@ export function MarketPanel({
             <Attribution />
           </details>
         </>
+      )}
+      {snap && (
+        <div className="snapshot">
+          <h3>Latest snapshot: what a $100k sale loses right now</h3>
+          <p className="skeleton">
+            Priced {new Date(snap.generatedAt * 1000).toUTCString()} from CoinGecko onchain data and Jupiter quotes.
+            Refreshed on a schedule; open any token for its full audit trail.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Lost at $100k</th>
+                <th>Lost at $1M</th>
+                <th>Pools admitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranked.map((t) => (
+                <tr key={t.mint}>
+                  <td>
+                    <button type="button" className="linkish" disabled={busy} onClick={() => load(t.mint, t.symbol)}>
+                      {t.symbol}
+                    </button>
+                    {t.source === "trending" && <small>Trending</small>}
+                    {t.stale && <small>From an earlier run</small>}
+                  </td>
+                  <td>{t.noRoute?.includes(100000) ? "No route can fill it" : pct(t.lostPct["100000"])}</td>
+                  <td>{t.noRoute?.includes(1000000) ? "No route can fill it" : pct(t.lostPct["1000000"])}</td>
+                  <td>
+                    {t.admitted} of {t.poolsScanned}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Attribution />
+        </div>
       )}
     </section>
   );
