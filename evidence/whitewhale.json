@@ -1,0 +1,47 @@
+{
+  "case": "whitewhale",
+  "pool": "4qxSqMh6iEdbdvtMp8r5MK2psAGKNk57PfGeVo2VhczQ",
+  "window_utc": [
+    "2026-01-19T18:00",
+    "2026-01-20T06:00"
+  ],
+  "note": "Three large holders sold ~48M tokens (~$1.3-1.6M); price fell ~60% in under five minutes.",
+  "pre_event_price_usd": 0.038431641214139896,
+  "lowest_price_in_window_usd": 0.03459055523474126,
+  "max_drawdown_pct": -10.0,
+  "price_6h_after_usd": 0.031028372439991323,
+  "volume_in_window_usd": 1902821.27,
+  "token_mint": "a3W4qutoEJA4232T2gwZUfgYJTetr96pU4SJMwppump",
+  "top_sellers": [
+    {
+      "wallet": "6qdGJMxurSM3ydmvaCRpBsFQTZvi4EJyfsndz1kDFnET",
+      "sell_trades": 343,
+      "tokens_sold": 2221458.1870890036,
+      "usd_received": 86085.29,
+      "vwap_usd": 0.038751706067573444,
+      "value_at_pre_event_price_usd": 85374.28,
+      "slippage_cost_usd": -711.01,
+      "slippage_cost_pct": -0.8
+    },
+    {
+      "wallet": "9m5oyKCbccxTGphZkdymU5MEpWZfhrm3YVmCJmni9Kfy",
+      "sell_trades": 149,
+      "tokens_sold": 1397326.5352250002,
+      "usd_received": 55010.35,
+      "vwap_usd": 0.039368286867788045,
+      "value_at_pre_event_price_usd": 53701.55,
+      "slippage_cost_usd": -1308.8,
+      "slippage_cost_pct": -2.4
+    },
+    {
+      "wallet": "Ad7CwwXixx1MAFMCcoF4krxbJRyejjyAgNJv4iaKZVCq",
+      "sell_trades": 27,
+      "tokens_sold": 818054.7325040001,
+      "usd_received": 32113.09,
+      "vwap_usd": 0.03925542682054252,
+      "value_at_pre_event_price_usd": 31439.19,
+      "slippage_cost_usd": -673.9,
+      "slippage_cost_pct": -2.1
+    }
+  ]
+}
