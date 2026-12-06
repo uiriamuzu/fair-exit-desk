@@ -1,6 +1,6 @@
 // Browser smoke test for the static (hosted) desk. Build it first with `pnpm desk:export`.
 // Usage: node tests/static-desk.cjs [https://hosted-url/base]
-// Without a URL it serves apps/web/out locally under /fair-exit-desk-demo.
+// Without a URL it serves apps/web/out locally under DESK_BASE_PATH (default /fair-exit-desk).
 // Needs Microsoft Edge or Chrome (set DESK_BROWSER_CHANNEL=chrome) and devnet RPC access.
 const http = require("node:http");
 const fs = require("node:fs");
@@ -9,7 +9,7 @@ const assert = require("node:assert/strict");
 const { createRequire } = require("node:module");
 const { chromium } = createRequire(require.resolve("../apps/web/package.json"))("playwright-core");
 const live = require("../apps/web/live.json");
-const prefix = "/fair-exit-desk-demo";
+const prefix = process.env.DESK_BASE_PATH ?? "/fair-exit-desk";
 const settled = "AbVhUN4Yt9aUqCrsqQ8wGXSTG58RAtsW14JNNWAFDbCc";
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 function serve() {

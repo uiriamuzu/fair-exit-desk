@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {copyFileSync, mkdirSync, writeFileSync, renameSync, existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import path from 'node:path';
-const prefix = process.argv[2] ?? '/fair-exit-desk-demo';
+const prefix = process.argv[2] ?? '/fair-exit-desk';
 const web = path.resolve('apps/web');
 const next = createRequire(path.join(web, 'package.json')).resolve('next/dist/bin/next');
 // API routes cannot be exported. Move them aside for the build and always restore them.
