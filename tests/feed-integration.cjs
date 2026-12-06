@@ -30,7 +30,28 @@ const payer = judge ? require('../scripts/judge.cjs').judgeWallet() : Keypair.fr
     ),
   ),
 );
-const conn = new Connection(rpc, commitment);
+// Public devnet rate-limits bursts. Retry 429 and 5xx with jittered backoff (up to ~2 minutes)
+// instead of web3.js's five short retries, which a judge run can exhaust.
+const delayMs = (ms) => new Promise((done) => setTimeout(done, ms));
+async function patientFetch(url, init) {
+  for (let attempt = 0; ; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, init);
+    } catch (e) {
+      if (attempt >= 8) throw e;
+    }
+    if (res && res.status !== 429 && res.status < 500) return res;
+    if (attempt >= 8) return res;
+    if (attempt === 2) console.log("Devnet RPC is rate limiting; waiting and retrying…");
+    await delayMs(Math.min(30000, 750 * 2 ** attempt) * (0.5 + Math.random()));
+  }
+}
+const conn = new Connection(rpc, {
+  commitment,
+  disableRetryOnRateLimit: true,
+  fetch: patientFetch,
+});
 const provider = new anchor.AnchorProvider(conn, new anchor.Wallet(payer), {
   commitment,
   preflightCommitment: commitment,
