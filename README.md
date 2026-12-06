@@ -46,6 +46,24 @@ Data: CoinGecko. Only derived risk values and hashes are intended for onchain st
 
 See the saved [case table and caveats](cases/SUMMARY.md).
 
+## Depth feed
+
+The keeper's mainnet-read mode prints the observed pricing inputs and a proposed feed for each settlement mint. A proposal includes a liquidity-weighted median of onchain spots, a band, three depth buckets in token atoms, health and an inputs hash. Run `pnpm keeper --network mainnet-read <mint>` from the repo root.
+
+The devnet demo pool escrows two SPL tokens. Its swap instruction transfers both legs and updates its constant-product reserves. The guard reads those reserves from the program-owned pool account. Raydium CLMM and Orca Whirlpool observations use their SDK layouts and active liquidity. All feed prices are Q64 quote atoms per base atom. The onchain checks require the configured pool accounts in order.
+
+Build from the repository root in Ubuntu WSL with Anchor 0.31.1, Agave 2.2.14 and the Windows workspace dependencies installed. Use a project-specific payer in `.local/devnet-deployer.json`. The local validator funds the payer in its genesis ledger. The commands below use the tool locations on this workstation.
+
+```bash
+export PATH="$HOME/.local/share/fair-exit/bin:$HOME/.local/share/fair-exit/solana-release/bin:$HOME/.cargo/bin:$PATH"
+export RUSTUP_TOOLCHAIN="$(rustup show active-toolchain | cut -d' ' -f1)"
+anchor test
+```
+
+For devnet, use Agave 4.4.2 and cargo-build-sbf 4.6.0 on PATH in WSL. Run `bash scripts/build-sbf.sh` for sBPFv3 artifacts in `target/devnet`. Deploy each ELF with its matching program keypair from `target/deploy` and the project payer. Run `node tests/feed-integration.cjs --devnet` on Windows after deployment. The integration runner creates a pool, invokes the keeper, calls the guard through CPI and checks a real swap against the band. Deployment status is recorded in PROGRESS.md. [Solana devnet upgrade announcement](https://solana.com/news/solana-changelog-december-3-2026)
+
 ## Future work
 
 Add CLMM tick traversal, Meteora and bonding-curve execution, routes from other settlement mints, transfer-hook/fee mints and capped virtual liquidity. Backtest health thresholds and compare the LP-flow reserve trend with archived reserve snapshots. The stage-by-stage implementation and deployment status is in [PROGRESS.md](PROGRESS.md).
+
+The current onchain constant-product reader supports the demo pool. Supporting third-party constant-product markets onchain will require passing their SPL vault and fee accounts to the guard. The off-chain engine already reads those accounts. The devnet pool uses a separate demo health policy based on funded reserves and the absence of an LP withdrawal instruction.

@@ -1,0 +1,14 @@
+{
+  "name": "@fair-exit/keeper",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@coral-xyz/anchor": "0.31.1",
+    "@solana/spl-token": "^0.4.14",
+    "@solana/web3.js": "^1.98.4",
+    "@fair-exit/depth-engine": "workspace:*",
+    "@fair-exit/cg-client": "workspace:*",
+    "@fair-exit/pool-reader": "workspace:*",
+    "dotenv": "^17.2.3"
+  }
+}

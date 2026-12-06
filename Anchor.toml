@@ -1,0 +1,24 @@
+[toolchain]
+anchor_version = "0.31.1"
+
+[features]
+resolution = false
+
+[programs.localnet]
+depth_feed = "5o62YZXBhizBKaHFKzBtbFdVhZRrqpT2wLUWbwfrE4Kf"
+demo_pool = "5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6"
+
+[programs.devnet]
+depth_feed = "5o62YZXBhizBKaHFKzBtbFdVhZRrqpT2wLUWbwfrE4Kf"
+demo_pool = "5jEiy6jiQ46J58xA1JM3sE5JrAEKfgpugjMJNTEoHSK6"
+
+[provider]
+cluster = "localnet"
+wallet = ".local/devnet-deployer.json"
+
+[scripts]
+test = "node tests/feed-integration.cjs"
+
+[test]
+startup_wait = 15000
+upgradeable = true

@@ -8,3 +8,9 @@
 - Mark unavailable liquidity history explicitly. For a constant-product LP mint, an indexed last transaction older than 24 hours establishes that no LP tokens were minted or burned in the window.
 - Estimate reserve trend from observed net liquidity flows until archived reserve snapshots are available. Publish health coverage and return missing health when inputs are insufficient.
 - Read each pool state, vaults, mint accounts and fee config together at one confirmed slot. Preserve per-pool slots and exact integer reserve strings in the audit input.
+- Create a small SPL-backed constant-product program for the demo. Its real swaps update reserve state atomically and can move the guard beyond the posted band on either localnet or devnet.
+- Use Q64 quote atoms per base atom and group proposals by quote mint so liquidity weights have the same denomination.
+- Initialize guard configuration through the program upgrade authority to prevent a third party claiming the administrator role on deployment.
+- Keep third-party constant-product decoders off-chain while the CPI accepts only pool accounts. Raydium and PumpSwap vault balances are held in separate accounts.
+- Build separate sBPFv3 ELFs for devnet because SIMD-0500 rejects new sBPFv0–v2 deployments. Retain the Anchor 0.31 local test build and its IDLs.
+- Expose a CPI that returns the price verdict so a caller can persist a pause. The strict price check still fails the transaction when the guard trips.
