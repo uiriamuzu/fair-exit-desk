@@ -48,11 +48,12 @@ flowchart LR
   Cert --> Desk
 ```
 
-1. **Price the block.** The Depth engine finds every pool containing the mint. It rejects implausible or risky pools with a stated reason, then reads live vaults, ticks and bins at one slot. It splits the sale across the admitted pools where marginal proceeds are equal. The output is a proceeds curve at $1k, $10k, $100k and $1M, a suggested reserve, and an inputs hash. Each bucket is cross-checked against a Jupiter quote for the same token amount, and the desk flags any gap above 5%.
-2. **Open a sealed-bid lot.** The seller escrows tokens and sets the reserve. The auction program checks the live pool against the Depth feed through CPI before accepting the lot.
-3. **Bid.** Bidders escrow test USDC and commit `sha256(price, qty, salt, bidder)`, then reveal. Up to 22 bids fit one legacy clearing transaction.
-4. **Guard.** If the pool moves outside the posted band during the auction, anyone can call the guard and the lot pauses. It resumes once the pool is back inside the band, and its remaining time is preserved.
-5. **Clear and settle.** Every winner pays the lowest filled price, including partial fills. The seller's settlement transaction stores the SHA-256 of the report JSON on the lot and in an SPL Memo. Anyone can download the report and verify it in the browser.
+1. **Price the block.** The Depth engine finds the active pools containing the mint. It rejects implausible or risky pools with a stated reason, then reads live vaults, ticks and bins at one slot. It splits the sale across the admitted pools where marginal proceeds are equal. Each size ($1k, $10k, $100k, $1M and the lot) is also quoted by Jupiter for the same token amount; the headline is the better of the two, with the share the vetted pools explain. The output includes a suggested reserve and an inputs hash.
+2. **Choose how to sell.** The sell plan compares dumping the lot now, selling it in 4, 12 or 24 equal chunks over 24 hours, and the auction. Each chunk is quoted at today's best route for its size. The plan also shows the price risk of waiting (hourly volatility from CoinGecko candles, scaled by √(T/3) for an even sale over T hours) and each chunk's share of an hour's onchain DEX volume. On 7 December, spreading $100k of ANSEM over 24 hourly sales would have returned about $98,200 versus $82,200 for a dump, at ±5.4% price risk. The auction sells the block at once and never below the dump price.
+3. **Open a sealed-bid lot.** The seller escrows tokens and sets the reserve. The auction program checks the live pool against the Depth feed through CPI before accepting the lot.
+4. **Bid.** Bidders escrow test USDC and commit `sha256(price, qty, salt, bidder)`, then reveal. Up to 22 bids fit one legacy clearing transaction.
+5. **Guard.** If the pool moves outside the posted band during the auction, anyone can call the guard and the lot pauses. It resumes once the pool is back inside the band, and its remaining time is preserved.
+6. **Clear and settle.** Every winner pays the lowest filled price, including partial fills. The seller's settlement transaction stores the SHA-256 of the report JSON on the lot and in an SPL Memo. Anyone can download the report and verify it in the browser.
 
 The **Depth feed** is reusable infrastructure. Any Solana program can CPI into it to ask whether a pool price sits inside a keeper-posted risk band with fresh depth and health.
 
@@ -94,6 +95,7 @@ All requests go to `https://pro-api.coingecko.com/api/v3` with the `x-cg-pro-api
 | --- | --- |
 | `N/tokens/{mint}/pools` | Discover the pools holding the mint, sorted by `h24_volume_usd_liquidity_desc` and capped at five pages. Base and quote token relationships are matched to the mint, which removes same-name copycats. |
 | `N/pools/{pool}` | Pool metadata, DEX, reported reserve and pair identities for admission |
+| `N/pools/{pool}/ohlcv/hour` | 48 hourly closes of the reference pool for the sell plan's price-risk estimate |
 | `N/pools/{pool}/ohlcv/minute` | One-minute closes for the 30-minute reference TWAP (gaps forward-filled; at least five traded minutes, otherwise the report falls back to the busiest pool's current price and says so). The case studies also use these candles for drawdowns. |
 | `N/pools/{pool}/trades/range` | Recent trades with `include_anomalous=true` to measure the anomalous-trade share, plus case-study seller attribution |
 | `N/pools/{pool}/liquidity_events` | LP additions and removals in the last 24 hours. A pool without this evidence is rejected. |
@@ -147,7 +149,7 @@ For ANSEM, GIGA and WIF the audited pools explain essentially the whole executab
 
 ```sh
 pnpm check    # strict TypeScript across packages and the web app
-pnpm test     # 30 offline Vitest checks
+pnpm test     # 32 offline Vitest checks
 ```
 
 `pnpm test` covers the CoinGecko client, depth curve and optimal split, and concentrated-liquidity maths. The concentrated tests check Whirlpool and Raydium ladders against closed-form CLMM swaps and a Meteora bin against the SDK quote. The suite also covers the Jupiter cross-check, keeper feed encoding, judge-mode funding and retry, and the transaction-size bid cap.

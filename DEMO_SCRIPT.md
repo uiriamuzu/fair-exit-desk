@@ -37,7 +37,11 @@ The ANSEM report is open. Point at **If you sold it all now**, then the table.
 
 > "Dump $1 million of ANSEM right now and the best executable route, Jupiter across every venue, returns about $246,000. Seventy-five cents of every dollar is gone. Our own model, reading only pools that pass our risk checks straight from onchain ticks and vaults, explains all of that route."
 
-Hover the **$1M** point on the chart. Scroll down to **Latest snapshot**.
+Point at **Sell plan**.
+
+> "Your options: dump $100k now and get about $82,000. Sell it in 24 hourly pieces and get about $98,000, but you carry 5% price risk for a day and lean on the pools refilling. Or auction the whole block to bidders who must beat the dump price."
+
+Hover the **$1M** point on the chart. Scroll up to **Latest snapshot**.
 
 > "This refreshes every six hours for fifteen long-tail tokens. GIGA loses 68% at a million, BONK 88%. Tiny trending tokens show when no route can fill the size at all."
 

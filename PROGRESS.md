@@ -10,7 +10,8 @@ Since the 6 December final status, the desk was strengthened for judging:
 - **Fresh hosted numbers.** `pnpm reports` prices BONK, WIF, FARTCOIN, BOME, MOODENG, POPCAT, MEW, PNUT, GIGA, ANSEM and up to five trending tokens. The hosted desk lists them, opens ANSEM by default, and opens any token's full report.
 - **Public source and hosting.** Source: https://github.com/uiriamuzu/fair-exit-desk. Hosted desk: https://uiriamuzu.github.io/fair-exit-desk/. `CG_API_KEY` is a repository secret. The scheduled workflow is committed locally but not pushed (needs the `workflow` token scope, see below).
 - **Submission docs.** README sections are now titled "How Coingecko API is used" and "How Solana is used", the quickstart has the real clone URL, and README, SUBMISSION and DEMO_SCRIPT use the 6 December 23:46 UTC snapshot.
-- **Tests.** `pnpm check`, 30 Vitest checks and `pnpm test:desk` pass.
+- **Sell plan.** Every report compares dumping now, 4/12/24 sales over 24 hours (each quoted at its own size) and the auction, with price risk from hourly candles and each sale's share of hourly DEX volume.
+- **Tests.** `pnpm check`, 32 Vitest checks and `pnpm test:desk` pass (locally and against the hosted desk).
 
 ### Still to do by hand (owner)
 
