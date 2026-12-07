@@ -19,7 +19,7 @@ Since the 6 December final status, the desk was strengthened for judging:
 
 1. Watch the two demo videos, saved outside the repo in `Videos/fair-exit/` (desk: 2:38, Pocket: 1:58), then upload them (for example to YouTube, unlisted). The narration is a synthetic voice with burned-in captions; the transcripts are next to the videos if you would rather re-voice them.
 2. Submit both entries: the desk with [SUBMISSION.md](SUBMISSION.md), and Pocket with its own SUBMISSION.md, adding the video links.
-3. Reveal and clear the live lot after 16 Dec 2026 21:44 UTC, or open a new one. Its test bidders now include two emulator wallets from the app test, whose reveal salts live only on that emulator, so they will stay unrevealed.
+3. Reveal and clear the live lot after 16 Dec 2026 21:44 UTC, or open a new one. It has 4 of 22 bidders: the Node check plus three emulator wallets from the app test. The emulator bids' reveal salts live only on that emulator, so reveal them from there, or let them stay unrevealed.
 
 ## Earlier final status (6 December 2026)
 
