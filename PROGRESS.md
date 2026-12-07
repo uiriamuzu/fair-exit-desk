@@ -8,16 +8,16 @@ Since the 6 December final status, the desk was strengthened for judging:
 - **Fast lookups.** Pool scan capped at the 100 most active pools; a cold lookup takes about 30 seconds instead of several minutes.
 - **Reference price for quiet tokens.** Forward-filled TWAP with a labelled pool-price fallback. All 15 tokens in the latest snapshot have numbers, or an explicit "No route can fill it".
 - **Fresh hosted numbers.** `pnpm reports` prices BONK, WIF, FARTCOIN, BOME, MOODENG, POPCAT, MEW, PNUT, GIGA, ANSEM and up to five trending tokens. The hosted desk lists them, opens ANSEM by default, and opens any token's full report.
-- **Public source and hosting.** Source: https://github.com/uiriamuzu/fair-exit-desk. Hosted desk: https://uiriamuzu.github.io/fair-exit-desk/. `CG_API_KEY` is a repository secret. The scheduled workflow is committed locally but not pushed (needs the `workflow` token scope, see below).
+- **Public source and hosting.** Source: https://github.com/uiriamuzu/fair-exit-desk. Hosted desk: https://uiriamuzu.github.io/fair-exit-desk/. `CG_API_KEY` is a repository secret. The `Desk` workflow verifies every push and republishes fresh reports to Pages every six hours; its first scheduled run priced 15 tokens and passed the key-leak check.
 - **Submission docs.** README sections are now titled "How Coingecko API is used" and "How Solana is used", the quickstart has the real clone URL, and README, SUBMISSION and DEMO_SCRIPT use the 6 December 23:46 UTC snapshot.
 - **Sell plan.** Every report compares dumping now, 4/12/24 sales over 24 hours (each quoted at its own size) and the auction, with price risk from hourly candles and each sale's share of hourly DEX volume.
 - **Tests.** `pnpm check`, 32 Vitest checks and `pnpm test:desk` pass (locally and against the hosted desk).
 
-- **Seeker app.** [Fair-Exit Pocket](https://github.com/uiriamuzu/fair-exit-pocket) is built from the official `expo-web3js-paper` template. Its claim and commit instructions were sent on devnet from Node and the stored commitment matched. The desk now publishes `live.json` and opens `/?mint=` links for it. Building the APK locally filled drive C:, so the APK build moved to GitHub Actions (needs the `workflow` scope, like the desk refresh).
+- **Seeker app.** [Fair-Exit Pocket](https://github.com/uiriamuzu/fair-exit-pocket) is built from the official `expo-web3js-paper` template. Its claim and commit instructions were sent on devnet from Node and the stored commitment matched. The desk now publishes `live.json` and opens `/?mint=` links for it. Building the APK locally filled drive C:, so the APK is built by GitHub Actions on every push and attached to a release: https://github.com/uiriamuzu/fair-exit-pocket/releases/latest. Not yet tested on a device: the workstation has under 1 GB free, which is too little to boot an emulator.
 
 ### Still to do by hand (owner)
 
-1. Run `gh auth refresh -h github.com -s workflow`, then `git push` the workflow commit. After that, set Pages to "GitHub Actions" (`gh api -X PUT repos/uiriamuzu/fair-exit-desk/pages -f build_type=workflow`) and run the workflow once (`gh workflow run Desk`).
+1. Install the APK on a Seeker or Android phone (or free disk space for the emulator) and try sign-in, the exit check and a devnet bid.
 2. Record the video ([DEMO_SCRIPT.md](DEMO_SCRIPT.md)) and submit ([SUBMISSION.md](SUBMISSION.md)), with 2–4 screenshots.
 3. Reveal and clear the live lot after 16 Dec 2026 21:44 UTC, or open a new one.
 
