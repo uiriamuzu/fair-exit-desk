@@ -27,3 +27,22 @@ test("too few traded minutes in the window gives no TWAP", () => {
   expect(twap([candle(3, 1), candle(2, 1)], end, 30, 5)).toBeNull();
   expect(twap(Array.from({ length: 10 }, (_, i) => candle(60 - i, 1)), end, 30, 5)).toBeNull();
 });
+import { hourlyVolatilityPct, sellPlan } from "./index";
+test("hourly volatility is the sample deviation of log returns, and needs enough candles", () => {
+  const up = (i: number) => [i * 3600, 0, 0, 0, i % 2 ? 1.1 : 1, 0];
+  expect(hourlyVolatilityPct(Array.from({ length: 12 }, (_, i) => up(i)))).toBeCloseTo(100 * Math.log(1.1) * Math.sqrt(12 / 11), 6);
+  expect(hourlyVolatilityPct(Array.from({ length: 5 }, (_, i) => up(i)))).toBeNull();
+});
+test("a sell plan compares chunked proceeds with the dump and states price risk", () => {
+  const best = (usd: number | null) => ({ usd, source: usd === null ? null : ("jupiter" as const), vettedSharePct: null });
+  const plan = sellPlan(100000, [
+    { chunks: 1, hours: 0, best: best(80000) },
+    { chunks: 4, hours: 24, best: best(23000) },
+    { chunks: 24, hours: 24, best: best(null) },
+  ], 3, 50000);
+  expect(plan.rows[0]).toMatchObject({ proceedsUsd: 80000, vsDumpPct: 0, priceRiskPct: 0, hourlyVolumeSharePct: 200 });
+  expect(plan.rows[1].proceedsUsd).toBe(92000);
+  expect(plan.rows[1].vsDumpPct).toBeCloseTo(15, 9);
+  expect(plan.rows[1].priceRiskPct).toBeCloseTo(3 * Math.sqrt(8), 9);
+  expect(plan.rows[2]).toMatchObject({ proceedsUsd: null, vsDumpPct: null });
+});

@@ -214,12 +214,13 @@ export class CoinGecko {
     side: "base" | "quote",
     before: number,
     limit = 60,
+    timeframe: "minute" | "hour" = "minute",
   ) {
     const schema = z.object({
       data: z.object({ attributes: z.object({ ohlcv_list: z.array(candle) }) }),
     });
     const r = await this.get(
-      network + "pools/" + addr(address) + "/ohlcv/minute",
+      network + "pools/" + addr(address) + "/ohlcv/" + timeframe,
       schema,
       {
         currency: "usd",

@@ -48,6 +48,8 @@ async function run() {
     assert.ok(await page.getByText("Data provided by CoinGecko").count(), "CoinGecko attribution");
     assert.match(await page.locator("body").innerText(), /admitted of \d[\d,]* pools found/);
     assert.ok(await page.getByText("Two numbers, one truth.").count(), "Best route versus vetted pools note");
+    assert.ok(await page.getByRole("heading", { name: /Sell plan/ }).count(), "Sell plan comparison");
+    assert.match(await page.locator(".plan").innerText(), /Dump it all now[\s\S]*24 sales of[\s\S]*Sealed-bid auction/);
     assert.ok(await page.getByRole("heading", { name: /Rejected pools \(\d+\)/ }).count(), "Rejected pool summary");
     await page.locator("figure.depthchart rect").nth(2).focus();
     assert.match(await page.locator(".chart-tip").innerText(), /\$100k sale · pools [\d.]+% · Jupiter [\d.]+%/);

@@ -430,6 +430,64 @@ export function anchor<R extends ReturnType<typeof report>>(
     r.reserve.suggestedUsd = Math.max(rules.reserveFloorUsd, r.reserve.best.usd);
   return r;
 }
+// Hourly volatility (standard deviation of log returns, in %) from hourly closes.
+export function hourlyVolatilityPct(candles: number[][], minCandles: number = rules.plan.minVolatilityCandles) {
+  const closes = [...candles].sort((a, b) => a[0] - b[0]).map((c) => c[4]).filter((c) => c > 0);
+  if (closes.length < minCandles) return null;
+  const r = closes.slice(1).map((c, i) => Math.log(c / closes[i]));
+  const mean = r.reduce((a, b) => a + b, 0) / r.length;
+  return 100 * Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / (r.length - 1));
+}
+export interface PlanRow {
+  chunks: number;
+  hours: number;
+  chunkUsd: number;
+  proceedsUsd: number | null;
+  source: BestRoute["source"];
+  vsDumpPct: number | null;
+  // One standard deviation of the average sale price versus today's price.
+  priceRiskPct: number | null;
+  // Each chunk as a share of an average hour's traded volume across the scanned pools.
+  hourlyVolumeSharePct: number | null;
+}
+export interface SellPlan {
+  lotUsd: number;
+  hourlyVolatilityPct: number | null;
+  hourlyVolumeUsd: number | null;
+  rows: PlanRow[];
+}
+// Compare dumping the lot now with selling equal chunks over a period. Each chunk is
+// priced at the best executable route for its size today, which assumes arbitrage
+// refills the pools to the reference price between chunks. Spreading the sale swaps
+// slippage for price risk: for an even sale over T hours the average price has a
+// standard deviation of sigma_hour * sqrt(T / 3).
+export function sellPlan(
+  lotUsd: number,
+  steps: { chunks: number; hours: number; best: BestRoute }[],
+  volatilityPct: number | null,
+  hourlyVolumeUsd: number | null,
+): SellPlan {
+  const dump = steps.find((s) => s.chunks === 1)?.best.usd ?? null;
+  return {
+    lotUsd,
+    hourlyVolatilityPct: volatilityPct,
+    hourlyVolumeUsd,
+    rows: steps.map(({ chunks, hours, best }) => {
+      const chunkUsd = lotUsd / chunks;
+      const proceedsUsd = best.usd === null ? null : best.usd * chunks;
+      return {
+        chunks,
+        hours,
+        chunkUsd,
+        proceedsUsd,
+        source: best.source,
+        vsDumpPct: proceedsUsd !== null && dump ? (100 * (proceedsUsd - dump)) / dump : null,
+        priceRiskPct: volatilityPct === null ? null : volatilityPct * Math.sqrt(hours / 3),
+        hourlyVolumeSharePct: hourlyVolumeUsd ? (100 * chunkUsd) / hourlyVolumeUsd : null,
+      };
+    }),
+  };
+}
 export function report(
   s: Awaited<ReturnType<DepthEngine["snapshot"]>>,
   amount?: number,
@@ -496,6 +554,7 @@ export function report(
     referencePool: s.reference?.address ?? null,
     referenceMethod: s.reference?.method ?? null,
     curve,
+    plan: null as SellPlan | null,
     reserve: {
       tokenAmount: qty,
       atoms: toAtoms(qty),

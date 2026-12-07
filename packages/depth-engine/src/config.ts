@@ -17,6 +17,8 @@ export const rules = {
     "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
   ],
   nominalUsd: [1000, 10000, 100000, 1000000],
+  // Sell-plan comparison: the whole lot now, or equal chunks spread over 24 hours.
+  plan: { hours: 24, chunks: [4, 12, 24], volatilityCandles: 48, minVolatilityCandles: 12 },
   health: {
     thinning: { pull: 0.1, volumeRatio: 0.5, reserveRatio: 0.85 },
     distressed: { pull: 0.3, volumeRatio: 0.2, reserveRatio: 0.6 },

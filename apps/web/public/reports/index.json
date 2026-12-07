@@ -1,5 +1,5 @@
 {
-  "generatedAt": 1796600786,
+  "generatedAt": 1796604742,
   "attribution": "Data provided by CoinGecko",
   "tokens": [
     {
@@ -7,208 +7,208 @@
       "symbol": "BONK",
       "name": "Bonk",
       "source": "watchlist",
-      "asOf": 1796600664,
-      "referenceUsd": 0.0000018638021569588405,
+      "asOf": 1796604616,
+      "referenceUsd": 0.0000018808394516587955,
       "health": "THINNING",
       "flags": [],
       "admitted": 3,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 0.15591908662074827,
-        "100000": 10.348462032088301,
-        "1000000": 87.88653892390516
+        "10000": 0.17394917007215183,
+        "100000": 7.926491493248944,
+        "1000000": 87.57591246622012
       },
       "noRoute": [],
-      "vettedSharePct100k": 14.40134646559852,
-      "inputsHash": "2dfe22148b72f8c7ea0505b9f466607a060eb6b6f06cb74f7d3de250d4937fd1"
+      "vettedSharePct100k": 14.133284259897845,
+      "inputsHash": "3633783755849875e017d0637d4d8de3fb51ef5324aaa7684e3d94eb974a0ab9"
     },
     {
       "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
       "symbol": "WIF",
       "name": "dogwifhat",
       "source": "watchlist",
-      "asOf": 1796600685,
-      "referenceUsd": 0.12738261655254943,
-      "health": "THINNING",
+      "asOf": 1796604633,
+      "referenceUsd": 0.1279976894556373,
+      "health": "ACTIVE",
       "flags": [],
-      "admitted": 2,
+      "admitted": 3,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 0.5991419346000115,
-        "100000": 5.3908939293080715,
-        "1000000": 36.1639291188249
+        "10000": 0.7407502590644821,
+        "100000": 5.402915723795509,
+        "1000000": 36.12966514207942
       },
       "noRoute": [],
-      "vettedSharePct100k": 100,
-      "inputsHash": "8d65121149327168f5daf0281d90f6dee5018ac2dba69ec261d247f10cd8be1f"
+      "vettedSharePct100k": 99.8966084313594,
+      "inputsHash": "43e601712d2f97e90d1f812866ac7a0894c6063a8cdffbe82273cf376411e827"
     },
     {
       "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
       "symbol": "FARTCOIN",
       "name": "Fartcoin",
       "source": "watchlist",
-      "asOf": 1796600700,
-      "referenceUsd": 0.059910768037779324,
-      "health": "THINNING",
+      "asOf": 1796604656,
+      "referenceUsd": 0.06082624413043576,
+      "health": "ACTIVE",
       "flags": [],
       "admitted": 5,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 0.3656633789348551,
-        "100000": 3.145665734742642,
-        "1000000": 35.03859698958548
+        "10000": 0.4643481020996876,
+        "100000": 2.989788150259254,
+        "1000000": 34.922146501243255
       },
       "noRoute": [],
-      "vettedSharePct100k": 97.6660008944383,
-      "inputsHash": "0b549524e0d1488d1f15a659e306edeff90c4f496072ec9d27cb937bf88e6a9b"
+      "vettedSharePct100k": 97.3726643152588,
+      "inputsHash": "0fa2d5fc7dd72ebf329fc8c0d1a4b45218665c65cb5d0e634195492f616a42c9"
     },
     {
       "mint": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
       "symbol": "BOME",
       "name": "BOOK OF MEME",
       "source": "watchlist",
-      "asOf": 1796600710,
-      "referenceUsd": 0.00041268352746254375,
+      "asOf": 1796604665,
+      "referenceUsd": 0.0004134361982536987,
       "health": "ACTIVE",
       "flags": [],
       "admitted": 3,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 0.6467125541458119,
-        "100000": 2.577399205260411,
-        "1000000": 19.73766149090145
+        "10000": 0.4601493850929894,
+        "100000": 2.3909773631695552,
+        "1000000": 19.616983098187156
       },
       "noRoute": [],
-      "vettedSharePct100k": 99.73342389725818,
-      "inputsHash": "5c6d86d40c3c65fcbd42ee35e91a76dc1313bf7f1d345f7002ef6045a38c7391"
+      "vettedSharePct100k": 99.6483565627743,
+      "inputsHash": "3b8e58a5308c5c0cd42375751b3ceac07fe08c0ada6a771595456092dc974cd5"
     },
     {
       "mint": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
       "symbol": "MOODENG",
       "name": "Moo Deng",
       "source": "watchlist",
-      "asOf": 1796600719,
-      "referenceUsd": 0.0259952478743447,
+      "asOf": 1796604675,
+      "referenceUsd": 0.02613174662466228,
       "health": "ACTIVE",
       "flags": [],
       "admitted": 1,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 0.9507187226989844,
-        "100000": 10.564998971083172,
-        "1000000": 54.616640171846875
+        "10000": 1.3089231209851615,
+        "100000": 10.831349058602024,
+        "1000000": 54.618596160297095
       },
       "noRoute": [],
       "vettedSharePct100k": 100,
-      "inputsHash": "83595eb4310e6d5c11fd247b32620154c5f328c873ae1e32ee5b121fd8dd00ce"
+      "inputsHash": "b4fa17f6d8e673b9f30c1fb5ec239c0ffe7344789e4d3ccbc35dd7e4b9824350"
     },
     {
       "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
       "symbol": "POPCAT",
       "name": "Popcat",
       "source": "watchlist",
-      "asOf": 1796600725,
-      "referenceUsd": 0.023835136048680417,
+      "asOf": 1796604685,
+      "referenceUsd": 0.024125020653024888,
       "health": "THINNING",
       "flags": [],
       "admitted": 3,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 0.4488392367034799,
-        "100000": 7.301066576404425,
-        "1000000": 45.127564662439426
+        "10000": 1.137639014459224,
+        "100000": 7.875749179470793,
+        "1000000": 45.205394927121546
       },
       "noRoute": [],
-      "vettedSharePct100k": 99.92067372673075,
-      "inputsHash": "1ff772acece0d8fafbeedd6f749394c373f9ecf66b22db866c62057af71ebaf6"
+      "vettedSharePct100k": 100,
+      "inputsHash": "95ce945069821bf586040c2921e1d8836b1c219f3881f95d07c9776d175dad99"
     },
     {
       "mint": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
       "symbol": "MEW",
       "name": "cat in a dogs world",
       "source": "watchlist",
-      "asOf": 1796600733,
-      "referenceUsd": 0.00026305282744127544,
-      "health": "ACTIVE",
+      "asOf": 1796604693,
+      "referenceUsd": 0.00026369402659150165,
+      "health": "THINNING",
       "flags": [],
       "admitted": 1,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 0.6196881959083855,
-        "100000": 3.7999647153407534,
-        "1000000": 27.121777283335756
+        "10000": 0.5106293962486075,
+        "100000": 3.6856396009666836,
+        "1000000": 26.98648582898261
       },
       "noRoute": [],
       "vettedSharePct100k": 100,
-      "inputsHash": "7852c0c580d573e2db5e56979e042ed670c8803998c0789c6260a8419a308f60"
+      "inputsHash": "42286248db4f53350c3f8d66c492095c1607cf94f2f0cbcb6cb35e2a1e0cafb3"
     },
     {
       "mint": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
       "symbol": "PNUT",
       "name": "Peanut the Squirrel",
       "source": "watchlist",
-      "asOf": 1796600738,
-      "referenceUsd": 0.022945684877148223,
-      "health": "ACTIVE",
+      "asOf": 1796604699,
+      "referenceUsd": 0.023114279936592808,
+      "health": "THINNING",
       "flags": [],
-      "admitted": 1,
+      "admitted": 2,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 1.2923254794924843,
-        "100000": 10.419663734233254,
-        "1000000": 53.47040151127149
+        "10000": 1.1255467761590032,
+        "100000": 10.226643914018496,
+        "1000000": 53.27586455468174
       },
       "noRoute": [],
-      "vettedSharePct100k": 99.93396111159622,
-      "inputsHash": "a7bf9028c655cd98c421ee959c7b86809b86250bab94c58786ce9c083f5f46f0"
+      "vettedSharePct100k": 99.91884340456326,
+      "inputsHash": "93649b8946260b75f0a386220d3806d5f1b6f3db6c1c2748dd3f53f0adde804d"
     },
     {
       "mint": "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9",
       "symbol": "GIGA",
       "name": "Gigachad",
       "source": "watchlist",
-      "asOf": 1796600744,
-      "referenceUsd": 0.0011877355257824897,
+      "asOf": 1796604706,
+      "referenceUsd": 0.0011934341303780985,
       "health": "THINNING",
       "flags": [],
-      "admitted": 2,
+      "admitted": 1,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 1.9138917873387062,
-        "100000": 17.31069539643395,
-        "1000000": 67.94668902762862
+        "10000": 2.1462085935650577,
+        "100000": 17.5735151753469,
+        "1000000": 67.94973102930311
       },
       "noRoute": [],
-      "vettedSharePct100k": 99.90560532174916,
-      "inputsHash": "c454f932df9dbb6eddb008c82908eb1c42582cf6e937a7f95988395d6c5ca1e1"
+      "vettedSharePct100k": 99.83036591740385,
+      "inputsHash": "2363162ebdabd7dfebfe8db61f2bd7bc0b35ade0bf871ebc794bdf0461337f23"
     },
     {
       "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
       "symbol": "ANSEM",
       "name": "ANSEM",
       "source": "watchlist",
-      "asOf": 1796600749,
-      "referenceUsd": 0.015778624435814428,
+      "asOf": 1796604713,
+      "referenceUsd": 0.015795940271189874,
       "health": "THINNING",
       "flags": [],
       "admitted": 1,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 2.2528282412637823,
-        "100000": 17.59253917173026,
-        "1000000": 75.38153802883886
+        "10000": 2.5697200281366572,
+        "100000": 17.791546867882136,
+        "1000000": 75.39168684095408
       },
       "noRoute": [],
-      "vettedSharePct100k": 92.7426882391527,
-      "inputsHash": "46ff1862dda63a2632fc8eb6d9eccbd9c8922640c026dc6fe365972fee74d8ed"
+      "vettedSharePct100k": 92.54847670404766,
+      "inputsHash": "6ef6228b77ab87f3b8598ffb14c88f9a9766ec26b23455b1e5e78734109b4e2b"
     },
     {
       "mint": "2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump",
       "symbol": "Blip",
       "name": "Blip",
       "source": "trending",
-      "asOf": 1796600760,
-      "referenceUsd": 0.0004830156154,
+      "asOf": 1796604722,
+      "referenceUsd": 0.0004001540398,
       "health": null,
       "flags": [
         "mint authority: missing",
@@ -217,47 +217,47 @@
       "admitted": 0,
       "poolsScanned": 24,
       "lostPct": {
-        "10000": 16.305560345323844,
-        "100000": 61.430611126668296,
-        "1000000": 99.99997809985149
+        "10000": 10.331122787403423,
+        "100000": 57.38790480190885,
+        "1000000": 99.99997799356926
       },
       "noRoute": [],
       "vettedSharePct100k": null,
-      "inputsHash": "221d9b703ea2e98e79dda80cd16eafe2af0b0e7dab1ba5efce670ab5ed5fd7d8"
+      "inputsHash": "5162caa83c7e80003569be2dfbb99b8053377eecaf42a06c1dc24a1c0688095d"
     },
     {
       "mint": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
       "symbol": "QI",
       "name": "QI",
       "source": "trending",
-      "asOf": 1796600762,
-      "referenceUsd": 0.0009367837922,
+      "asOf": 1796604725,
+      "referenceUsd": 0.001119233164,
       "health": null,
       "flags": [],
       "admitted": 0,
       "poolsScanned": 100,
       "lostPct": {
-        "10000": 8.117709680968133,
-        "100000": 39.256215808328356,
-        "1000000": 94.85664101662528
+        "10000": 10.35769256959098,
+        "100000": 41.24776786271603,
+        "1000000": 91.4182826955512
       },
       "noRoute": [],
       "vettedSharePct100k": null,
-      "inputsHash": "027d0dded5052a795a67571d5f0917f8f3cd7db8e1cd605a8c87b48e50decfe1"
+      "inputsHash": "d894f93c91328e5bdd8dfa682e5df0fe9ef98074f896038c1304a047871ef747"
     },
     {
       "mint": "5pw5jABqGauY2eM34yij1UxvX2r1HGtkqyWRuZF9pump",
       "symbol": "FEPE",
       "name": "FEPE",
       "source": "trending",
-      "asOf": 1796600772,
-      "referenceUsd": 0.00002767961748,
+      "asOf": 1796604731,
+      "referenceUsd": 0.00001574860515,
       "health": null,
       "flags": [],
       "admitted": 0,
       "poolsScanned": 2,
       "lostPct": {
-        "10000": 63.88241488129914,
+        "10000": 70.6577771989152,
         "100000": null,
         "1000000": null
       },
@@ -266,49 +266,50 @@
         1000000
       ],
       "vettedSharePct100k": null,
-      "inputsHash": "0d8bffeb84f508570cccfbb3e885cdb7b84937fb22a09495c1e2e3260b0d10f2"
-    },
-    {
-      "mint": "5DLMQuAJdQp4sWvPoNqNqLx8uEjWcFBaTLxLDRCBpump",
-      "symbol": "HKR",
-      "name": "HKR",
-      "source": "trending",
-      "asOf": 1796600775,
-      "referenceUsd": 0.00009699594009,
-      "health": null,
-      "flags": [],
-      "admitted": 0,
-      "poolsScanned": 6,
-      "lostPct": {
-        "10000": 47.70268778684572,
-        "100000": 90.22874909455828,
-        "1000000": null
-      },
-      "noRoute": [
-        1000000
-      ],
-      "vettedSharePct100k": null,
-      "inputsHash": "4ddf286746b11a502a4228c07bb18965990817230d5b35a9dce181e1ee357de9"
+      "inputsHash": "f9cdb437c35405eea9fb86916f012445733847a4837ec957143fad61ab6a5b39"
     },
     {
       "mint": "AUuCEHQ7sm2i5GmaHrpE961voWcTY8U6mgrkhcV7pump",
       "symbol": "QST",
       "name": "QST",
       "source": "trending",
-      "asOf": 1796600776,
-      "referenceUsd": 0.0030450023227695856,
+      "asOf": 1796604734,
+      "referenceUsd": 0.002677489939520899,
       "health": "ACTIVE",
       "flags": [],
       "admitted": 1,
       "poolsScanned": 33,
       "lostPct": {
-        "10000": 14.205626104752644,
-        "100000": 53.830562712384314,
-        "1000000": 91.77664883859539
+        "10000": 12.034779413732155,
+        "100000": 55.15158090941393,
+        "1000000": 92.07011145273017
       },
       "noRoute": [],
-      "vettedSharePct100k": 97.73463776711766,
-      "inputsHash": "9b2f0134879aea99ee5ea3af98174949cb4a778d4ba404b85977d0aaccba37de"
+      "vettedSharePct100k": 99.7767821446668,
+      "inputsHash": "2798157ad0738ca05b9d636b1bc063b500610e6e4f6b6ffd3e02ea5636da18cc"
+    },
+    {
+      "mint": "5DLMQuAJdQp4sWvPoNqNqLx8uEjWcFBaTLxLDRCBpump",
+      "symbol": "HKR",
+      "name": "HKR",
+      "source": "trending",
+      "asOf": 1796604739,
+      "referenceUsd": 0.00007169037514,
+      "health": null,
+      "flags": [],
+      "admitted": 0,
+      "poolsScanned": 6,
+      "lostPct": {
+        "10000": 52.56024776958337,
+        "100000": null,
+        "1000000": null
+      },
+      "noRoute": [
+        100000,
+        1000000
+      ],
+      "vettedSharePct100k": null,
+      "inputsHash": "aa4db2aff0e4469de3e7d47c3ade0b83f57be63e2cfd2081c8e669ab4d70dd1f"
     }
   ]
 }

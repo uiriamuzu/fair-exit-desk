@@ -229,6 +229,58 @@ export function MarketPanel({
               <strong>{usd(p.reserve.suggestedUsd)}</strong>
             </div>
           </div>
+          {p.plan && (
+            <div className="plan">
+              <h3>Sell plan: dump now, spread it out, or auction?</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Expected proceeds</th>
+                    <th>vs dumping now</th>
+                    <th>Price risk (±1σ)</th>
+                    <th>Each sale vs an hour's DEX volume</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {p.plan.rows.map((row) => (
+                    <tr key={row.chunks}>
+                      <td>
+                        {row.chunks === 1
+                          ? "Dump it all now"
+                          : `${row.chunks} sales of ${usd(row.chunkUsd)} over ${row.hours}h`}
+                      </td>
+                      <td>{usd(row.proceedsUsd)}</td>
+                      <td>
+                        {row.chunks === 1 || row.vsDumpPct == null
+                          ? "–"
+                          : (row.vsDumpPct >= 0 ? "+" : "") + row.vsDumpPct.toFixed(1) + "%"}
+                      </td>
+                      <td>{row.priceRiskPct == null ? "Missing" : "±" + row.priceRiskPct.toFixed(1) + "%"}</td>
+                      <td>{row.hourlyVolumeSharePct == null ? "Missing" : row.hourlyVolumeSharePct.toFixed(0) + "%"}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td>Sealed-bid auction</td>
+                    <td>At least {usd(p.reserve.suggestedUsd)}, or no sale</td>
+                    <td>Never below dumping</td>
+                    <td>Bids are fixed prices; the guard pauses if the pool leaves its band</td>
+                    <td>None: one block trade, no pool impact</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="note">
+                Each sale is priced at today&apos;s best route for its size, assuming arbitrage refills the pools
+                between sales. That is optimistic when one sale is a large share of an hour&apos;s onchain DEX
+                volume ({usd(p.plan.hourlyVolumeUsd)} across the scanned pools). Spreading the sale leaves unsold
+                tokens exposed to the market: ±1σ is the spread of the average sale price, from{" "}
+                {p.plan.hourlyVolatilityPct == null
+                  ? "hourly candles (not enough history for this token)"
+                  : `${p.plan.hourlyVolatilityPct.toFixed(2)}% hourly volatility in CoinGecko hourly candles`}
+                . The auction sells the whole block at once to bidders who beat the dump price.
+              </p>
+            </div>
+          )}
           <details open>
             <summary>How we priced this</summary>
             <p>
