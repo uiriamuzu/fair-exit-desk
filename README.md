@@ -6,6 +6,8 @@
 
 **Source:** https://github.com/uiriamuzu/fair-exit-desk
 
+**On Seeker:** [Fair-Exit Pocket](https://github.com/uiriamuzu/fair-exit-pocket) is the native Android companion. It runs an exit check on your own wallet from the desk's published reports and Jupiter quotes, and joins the live auction with Mobile Wallet Adapter.
+
 | Exit report (ANSEM, best route vs vetted pools) | What a $100k / $1M sale loses now |
 | --- | --- |
 | ![ANSEM exit report](docs/screenshots/1-exit-report.png) | ![Snapshot of 15 tokens](docs/screenshots/2-snapshot.png) |

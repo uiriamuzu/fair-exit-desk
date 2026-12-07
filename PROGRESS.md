@@ -13,6 +13,8 @@ Since the 6 December final status, the desk was strengthened for judging:
 - **Sell plan.** Every report compares dumping now, 4/12/24 sales over 24 hours (each quoted at its own size) and the auction, with price risk from hourly candles and each sale's share of hourly DEX volume.
 - **Tests.** `pnpm check`, 32 Vitest checks and `pnpm test:desk` pass (locally and against the hosted desk).
 
+- **Seeker app.** [Fair-Exit Pocket](https://github.com/uiriamuzu/fair-exit-pocket) is built from the official `expo-web3js-paper` template. Its claim and commit instructions were sent on devnet from Node and the stored commitment matched. The desk now publishes `live.json` and opens `/?mint=` links for it. Building the APK locally filled drive C:, so the APK build moved to GitHub Actions (needs the `workflow` scope, like the desk refresh).
+
 ### Still to do by hand (owner)
 
 1. Run `gh auth refresh -h github.com -s workflow`, then `git push` the workflow commit. After that, set Pages to "GitHub Actions" (`gh api -X PUT repos/uiriamuzu/fair-exit-desk/pages -f build_type=workflow`) and run the workflow once (`gh workflow run Desk`).
