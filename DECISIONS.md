@@ -37,3 +37,15 @@ Fund judge wallets in the hosted demo through a `claim_test_quote` instruction o
 Give the demo runner its own RPC fetch that retries 429 and 5xx responses with jittered backoff for about two minutes, and disable web3.js's five short retries. A fresh-clone judge run on public devnet exhausted the built-in retries mid-auction.
 
 Stand in for the judge's manual faucet visit during the final clone check by sending 0.3 devnet SOL from the project keeper to the printed disposable address. The fallback message itself was verified first.
+
+Anchor every headline to the best executable route: for each size, the larger of the vetted-pool model and Jupiter's exact-input quote for the same token atoms. Report the vetted share (model ÷ best route, capped at 100%) beside it, and set the suggested auction reserve to at least the best route. Judging asks "are the numbers right?"; a headline below what Jupiter already pays would understate the exit and make the auction reserve too low.
+
+Scan at most five pages (100 pools) per mint, sorted by CoinGecko's `h24_volume_usd_liquidity_desc`, and say in the report when the scan was capped. BONK has about 3,500 pools; reading all of them took several minutes per lookup while the pools past the first pages held dust.
+
+Use a forward-filled 30-minute TWAP that needs at least five traded minutes, then fall back to the busiest pool's current CoinGecko price, labelled in the report. The strict 30-of-30-candle rule left most long-tail tokens with no reference price at all.
+
+Take decimals from CoinGecko token info when no admitted pool supplies them, take USDC/USD from CoinGecko's onchain simple price when the token has no USDC pool, and report Jupiter's `NO_ROUTES_FOUND` as "No route can fill this size". Small trending tokens otherwise showed blank rows.
+
+Host the desk from the public source repository `uiriamuzu/fair-exit-desk` and refresh it with a scheduled GitHub Actions job (every six hours) that prices a watchlist plus up to five trending Solana tokens. The key is the `CG_API_KEY` repository secret, used only inside the job; the job fails if the key string appears in the build output. The owner chose this over a hosted API server. The previous `fair-exit-desk-demo` repository is superseded.
+
+The workstation's GitHub token lacks the `workflow` scope, so the workflow file cannot be pushed until the owner runs `gh auth refresh -h github.com -s workflow`. Until then, the same build is published by hand to a `gh-pages` branch.

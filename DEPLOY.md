@@ -2,23 +2,25 @@
 
 ## Hosted demo (live)
 
-**https://uiriamuzu.github.io/fair-exit-desk-demo/** is a static build of `apps/web` served by GitHub Pages. It talks to Solana devnet from the browser and contains no CoinGecko key. It offers:
+**https://uiriamuzu.github.io/fair-exit-desk/** is a static build of `apps/web` served by GitHub Pages from this repository. It talks to Solana devnet from the browser and contains no CoinGecko key. It offers:
 
 - **Browse a settled auction**: the certificate for lot `AbVhUN4Yt9aUqCrsqQ8wGXSTG58RAtsW14JNNWAFDbCc`, with in-browser hash verification against the onchain report hash.
 - **Join the live demo auction**: a lot whose commit window stays open until the time printed on the page. A connected devnet wallet claims 100 test USDC once from the faucet PDA, then commits a sealed bid on the lot page.
-- **Recorded ANSEM and BONK pricing reports**: the mainnet depth reports from 6 December 2026, including the Jupiter cross-check, pool admissions and exclusions, and the inputs hash. Live pricing of an arbitrary mint needs the API (below). The page says so instead of failing silently.
+- **A fresh mainnet snapshot**: depth reports for a watchlist of long-tail tokens plus today's trending ones, refreshed every six hours, each with the best route, the vetted-pool model, pool admissions and exclusions, and the inputs hash. Live pricing of an arbitrary mint needs the API (below). The page says so instead of failing silently.
 - The case studies and their evidence files.
 
-`node tests/static-desk.cjs https://uiriamuzu.github.io/fair-exit-desk-demo` runs the browser checks against the hosted copy.
+`pnpm test:desk https://uiriamuzu.github.io/fair-exit-desk` runs the browser checks against the hosted copy.
 
-### Republish
+### How it is published
 
-```
-pnpm desk:export
-node tests/static-desk.cjs
-```
+[.github/workflows/desk.yml](.github/workflows/desk.yml) runs `pnpm check` and `pnpm test` on every push. On `main`, every six hours and on manual dispatch it then:
 
-Then copy `apps/web/out/` over the contents of the `fair-exit-desk-demo` repository and push to `main`. Pages serves the branch root. The export uses the `/fair-exit-desk-demo` base path. For another host, pass a different base path: `node scripts/export-web.mjs /your-path`, or `node scripts/export-web.mjs ""` for a domain root.
+1. runs `pnpm reports` with the `CG_API_KEY` repository secret (and `SOLANA_RPC_URL` if set) to price the token list. If this step fails, the committed snapshot is published instead;
+2. builds the static desk with `pnpm desk:export /<repository name>`;
+3. fails if the key string appears anywhere in `apps/web/out`;
+4. deploys `apps/web/out` to GitHub Pages (Settings → Pages → Source: GitHub Actions).
+
+To publish from a fork, add your own key: `gh secret set CG_API_KEY`. To build by hand, run `pnpm reports`, `pnpm desk:export` and `pnpm test:desk`. For another host, pass a different base path: `node scripts/export-web.mjs /your-path`, or `node scripts/export-web.mjs ""` for a domain root.
 
 ### Refresh the live lot
 

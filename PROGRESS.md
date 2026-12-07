@@ -1,8 +1,24 @@
 # Build progress
 
-## Final status (6 December 2026)
+## Status (7 December 2026)
 
-Submission-ready. Every item in the brief is done except the ones that need the owner (listed under "You must do by hand").
+Since the 6 December final status, the desk was strengthened for judging:
+
+- **Best-route headline.** Every size now shows the better of the vetted-pool model and Jupiter for the same token amount, with the vetted share beside it. BONK's $1M row went from a misleading $14k (vetted pools only) to $121k best route with a 12% vetted share.
+- **Fast lookups.** Pool scan capped at the 100 most active pools; a cold lookup takes about 30 seconds instead of several minutes.
+- **Reference price for quiet tokens.** Forward-filled TWAP with a labelled pool-price fallback. All 15 tokens in the latest snapshot have numbers, or an explicit "No route can fill it".
+- **Fresh hosted numbers.** `pnpm reports` prices BONK, WIF, FARTCOIN, BOME, MOODENG, POPCAT, MEW, PNUT, GIGA, ANSEM and up to five trending tokens. The hosted desk lists them, opens ANSEM by default, and opens any token's full report.
+- **Public source and hosting.** Source: https://github.com/uiriamuzu/fair-exit-desk. Hosted desk: https://uiriamuzu.github.io/fair-exit-desk/. `CG_API_KEY` is a repository secret. The scheduled workflow is committed locally but not pushed (needs the `workflow` token scope, see below).
+- **Submission docs.** README sections are now titled "How Coingecko API is used" and "How Solana is used", the quickstart has the real clone URL, and README, SUBMISSION and DEMO_SCRIPT use the 6 December 23:46 UTC snapshot.
+- **Tests.** `pnpm check`, 30 Vitest checks and `pnpm test:desk` pass.
+
+### Still to do by hand (owner)
+
+1. Run `gh auth refresh -h github.com -s workflow`, then `git push` the workflow commit. After that, set Pages to "GitHub Actions" (`gh api -X PUT repos/uiriamuzu/fair-exit-desk/pages -f build_type=workflow`) and run the workflow once (`gh workflow run Desk`).
+2. Record the video ([DEMO_SCRIPT.md](DEMO_SCRIPT.md)) and submit ([SUBMISSION.md](SUBMISSION.md)), with 2–4 screenshots.
+3. Reveal and clear the live lot after 16 Dec 2026 21:44 UTC, or open a new one.
+
+## Earlier final status (6 December 2026)
 
 ### What works
 
@@ -30,7 +46,7 @@ pnpm install --frozen-lockfile
 pnpm demo --judge        # full devnet lifecycle with a throwaway wallet
 pnpm web                 # open the printed /certificate/<lot> URL
 pnpm check && pnpm test  # types + 22 offline tests
-pnpm desk:export && pnpm test:desk https://uiriamuzu.github.io/fair-exit-desk-demo
+pnpm desk:export && pnpm test:desk https://uiriamuzu.github.io/fair-exit-desk
 ```
 
 With a funded keeper (`.local/devnet-deployer.json` or `FAIR_EXIT_KEEPER_KEYPAIR`), run `node tests/feed-integration.cjs --devnet --bid-cap` for the onchain cap test, or `--live` to open a new public lot.

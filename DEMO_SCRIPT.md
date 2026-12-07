@@ -8,14 +8,16 @@
    pnpm demo --judge
    ```
    Keep the terminal. You need these lines from its output: `Keeper update … pool <POOL> mint <MINT>`, the `create`, `pause`, `resume`, `clear` and `settle` explorer links, and `Verify in the desk http://localhost:3000/certificate/<LOT>`. If the public RPC prints many `429` retry lines, you can set `DEVNET_RPC_URL` to a devnet RPC of your own for cleaner output. Then fund the judge wallet at https://faucet.solana.com, because a private RPC may not serve airdrops.
-3. In a second terminal run `pnpm web`. For live mainnet pricing also run `pnpm api` with your `.env`. Otherwise use the recorded ANSEM report, which is identical data.
+3. In a second terminal run `pnpm web` (needed for the devnet seller flow and the certificate). The hosted desk already shows a fresh mainnet snapshot, so `pnpm api` is optional.
 4. Open these browser tabs in order:
-   1. https://uiriamuzu.github.io/fair-exit-desk-demo/cases/
-   2. http://localhost:3000/
+   1. https://uiriamuzu.github.io/fair-exit-desk/cases/
+   2. https://uiriamuzu.github.io/fair-exit-desk/ (the hosted desk opens the latest ANSEM report)
    3. the `pause` explorer link from step 2
    4. `http://localhost:3000/certificate/<LOT>`
-   5. https://uiriamuzu.github.io/fair-exit-desk-demo/live/
+   5. https://uiriamuzu.github.io/fair-exit-desk/live/
+   6. http://localhost:3000/ (for the devnet seller flow)
 5. Use a 1280-pixel-wide browser window and zoom to 110%.
+6. Before recording, read the ANSEM $1M row on the hosted desk and say those numbers. The figures below are from the 6 December 2026 23:46 UTC snapshot and change every six hours.
 
 ## Script
 
@@ -29,19 +31,23 @@ Scroll briefly to **Caveats**.
 
 > "The caveats say what this data can't prove."
 
-### 0:25–1:00 · Price the block (tab 2: desk)
+### 0:25–1:00 · Price the block (tab 2: hosted desk)
 
-Click **Recorded ANSEM** (or click **Price the block** if `pnpm api` is running). Expand **How we priced this**.
+The ANSEM report is open. Point at **If you sold it all now**, then the table.
 
-> "For a $1 million ANSEM sale, the admitted pools return about $236,600, about 24 cents on the dollar. Jupiter's best route says $236,459, within 0.06%."
+> "Dump $1 million of ANSEM right now and the best executable route, Jupiter across every venue, returns about $246,000. Seventy-five cents of every dollar is gone. Our own model, reading only pools that pass our risk checks straight from onchain ticks and vaults, explains all of that route."
 
-Hover the **$1M** point on the chart. Then scroll to **Rejected pools**.
+Hover the **$1M** point on the chart. Scroll down to **Latest snapshot**.
 
-> "We found 2,734 pools and admitted two. Every rejection has a reason. Copycat ANSEM/USDC pools claiming $260 and $316 million in reserves are filtered because they don't contain the real mint. When our curve and Jupiter disagree by more than 5%, the desk flags it."
+> "This refreshes every six hours for fifteen long-tail tokens. GIGA loses 68% at a million, BONK 88%. Tiny trending tokens show when no route can fill the size at all."
 
-Point at **Inputs SHA-256** and the **Data: CoinGecko** label.
+Click back into the ANSEM report and scroll to **Rejected pools**.
 
-### 1:00–1:35 · Seller flow (tab 2, then the terminal)
+> "Every rejected pool has a reason. Copycat ANSEM/USDC pools claiming $260 and $316 million in reserves are filtered because they don't contain the real mint."
+
+Point at **Inputs SHA-256** and the **Data provided by CoinGecko** link.
+
+### 1:00–1:35 · Seller flow (tab 6, then the terminal)
 
 In **Create a lot**, paste `<MINT>` from the judge run into the mint field, type `10` and click **Check pool proceeds**.
 
@@ -85,6 +91,6 @@ On the live page, connect a devnet wallet and click **Claim 100 test USDC**, the
 
 If devnet is slow while recording, use these settled examples:
 
-- Settled certificate: https://uiriamuzu.github.io/fair-exit-desk-demo/view-certificate/?lot=AbVhUN4Yt9aUqCrsqQ8wGXSTG58RAtsW14JNNWAFDbCc
+- Settled certificate: https://uiriamuzu.github.io/fair-exit-desk/view-certificate/?lot=AbVhUN4Yt9aUqCrsqQ8wGXSTG58RAtsW14JNNWAFDbCc
 - Pause transaction from an earlier run: https://explorer.solana.com/tx/1bshZGFrYh9j64qMaPaZRQW4S1X6dS86BhJpuDqAbzTU69du2ngg4eUWip5JyRh3Xxz7zNbYsWVgX4M1Hfb2X4M?cluster=devnet
 - Settlement with memo: https://explorer.solana.com/tx/4ur91RWefzb1vJGMYYSrriQBH2M7dYC7gGc5ECCruv1XhEmfPwE8JTwedYtyc8yse6ePR4geFFS1AinAbPdCnkKj?cluster=devnet

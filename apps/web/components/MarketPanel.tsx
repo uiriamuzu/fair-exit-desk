@@ -146,6 +146,44 @@ export function MarketPanel({
           {busy ? "Reading pools…" : "Price the block"}
         </button>
       </form>
+      {snap && (
+        <div className="snapshot">
+          <h3>Latest snapshot: what a $100k sale loses right now</h3>
+          <p className="skeleton">
+            Priced {new Date(snap.generatedAt * 1000).toUTCString()} from CoinGecko onchain data and Jupiter quotes.
+            Refreshed on a schedule; open any token for its full audit trail.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Lost at $100k</th>
+                <th>Lost at $1M</th>
+                <th>Pools admitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranked.map((t) => (
+                <tr key={t.mint}>
+                  <td>
+                    <button type="button" className="linkish" disabled={busy} onClick={() => load(t.mint, t.symbol)}>
+                      {t.symbol}
+                    </button>
+                    {t.source === "trending" && <small>Trending</small>}
+                    {t.stale && <small>From an earlier run</small>}
+                  </td>
+                  <td>{t.noRoute?.includes(100000) ? "No route can fill it" : pct(t.lostPct["100000"])}</td>
+                  <td>{t.noRoute?.includes(1000000) ? "No route can fill it" : pct(t.lostPct["1000000"])}</td>
+                  <td>
+                    {t.admitted} of {t.poolsScanned}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Attribution />
+        </div>
+      )}
       {example && p && (
         <p role="status">
           {example} report · priced {new Date(p.asOf * 1000).toUTCString()}
@@ -315,44 +353,6 @@ export function MarketPanel({
             <Attribution />
           </details>
         </>
-      )}
-      {snap && (
-        <div className="snapshot">
-          <h3>Latest snapshot: what a $100k sale loses right now</h3>
-          <p className="skeleton">
-            Priced {new Date(snap.generatedAt * 1000).toUTCString()} from CoinGecko onchain data and Jupiter quotes.
-            Refreshed on a schedule; open any token for its full audit trail.
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>Token</th>
-                <th>Lost at $100k</th>
-                <th>Lost at $1M</th>
-                <th>Pools admitted</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ranked.map((t) => (
-                <tr key={t.mint}>
-                  <td>
-                    <button type="button" className="linkish" disabled={busy} onClick={() => load(t.mint, t.symbol)}>
-                      {t.symbol}
-                    </button>
-                    {t.source === "trending" && <small>Trending</small>}
-                    {t.stale && <small>From an earlier run</small>}
-                  </td>
-                  <td>{t.noRoute?.includes(100000) ? "No route can fill it" : pct(t.lostPct["100000"])}</td>
-                  <td>{t.noRoute?.includes(1000000) ? "No route can fill it" : pct(t.lostPct["1000000"])}</td>
-                  <td>
-                    {t.admitted} of {t.poolsScanned}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Attribution />
-        </div>
       )}
     </section>
   );
