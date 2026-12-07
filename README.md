@@ -6,6 +6,12 @@
 
 **Source:** https://github.com/uiriamuzu/fair-exit-desk
 
+| Exit report (ANSEM, best route vs vetted pools) | What a $100k / $1M sale loses now |
+| --- | --- |
+| ![ANSEM exit report](docs/screenshots/1-exit-report.png) | ![Snapshot of 15 tokens](docs/screenshots/2-snapshot.png) |
+| **Settlement certificate, verified in the browser** | **Live devnet auction lot with pool risk card** |
+| ![Settlement certificate](docs/screenshots/3-certificate.png) | ![Live lot](docs/screenshots/4-live-lot.png) |
+
 ## The problem
 
 A quoted token price is not what a large holder receives. Selling a block into thin pools moves the price against the seller, and the drop also hurts everyone else holding the token. Three Solana cases show the pattern:
