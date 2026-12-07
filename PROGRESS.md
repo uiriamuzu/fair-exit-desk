@@ -13,13 +13,13 @@ Since the 6 December final status, the desk was strengthened for judging:
 - **Sell plan.** Every report compares dumping now, 4/12/24 sales over 24 hours (each quoted at its own size) and the auction, with price risk from hourly candles and each sale's share of hourly DEX volume.
 - **Tests.** `pnpm check`, 32 Vitest checks and `pnpm test:desk` pass (locally and against the hosted desk).
 
-- **Seeker app.** [Fair-Exit Pocket](https://github.com/uiriamuzu/fair-exit-pocket) is built from the official `expo-web3js-paper` template. Its claim and commit instructions were sent on devnet from Node and the stored commitment matched. The desk now publishes `live.json` and opens `/?mint=` links for it. Building the APK locally filled drive C:, so the APK is built by GitHub Actions on every push and attached to a release: https://github.com/uiriamuzu/fair-exit-pocket/releases/latest. Not yet tested on a device: the workstation has under 1 GB free, which is too little to boot an emulator.
+- **Seeker app.** [Fair-Exit Pocket](https://github.com/uiriamuzu/fair-exit-pocket) is built from the official `expo-web3js-paper` template. Its claim and commit instructions were sent on devnet from Node and the stored commitment matched. The desk now publishes `live.json` and opens `/?mint=` links for it. Building the APK locally filled drive C:, so the APK is built by GitHub Actions on every push and attached to a release: https://github.com/uiriamuzu/fair-exit-pocket/releases/latest. The release APK was then run on an Android emulator with the Mobile Wallet Adapter test wallet: sign-in, the exit check of a mainnet wallet, the exit report, and a devnet test USDC claim and sealed-bid commit signed through MWA all worked. That run found and fixed three bugs (a crash after sign-in, a crash on the Auction tab after a restart, and wallet sends failing with "Blockhash not found"), and added a workaround for a React Native 0.88 Android crash (react-native#60018).
 
 ### Still to do by hand (owner)
 
-1. Install the APK on a Seeker or Android phone (or free disk space for the emulator) and try sign-in, the exit check and a devnet bid.
-2. Record the video ([DEMO_SCRIPT.md](DEMO_SCRIPT.md)) and submit ([SUBMISSION.md](SUBMISSION.md)), with 2–4 screenshots.
-3. Reveal and clear the live lot after 16 Dec 2026 21:44 UTC, or open a new one.
+1. Watch the two demo videos, saved outside the repo in `Videos/fair-exit/` (desk: 2:38, Pocket: 1:58), then upload them (for example to YouTube, unlisted). The narration is a synthetic voice with burned-in captions; the transcripts are next to the videos if you would rather re-voice them.
+2. Submit both entries: the desk with [SUBMISSION.md](SUBMISSION.md), and Pocket with its own SUBMISSION.md, adding the video links.
+3. Reveal and clear the live lot after 16 Dec 2026 21:44 UTC, or open a new one. Its test bidders now include two emulator wallets from the app test, whose reveal salts live only on that emulator, so they will stay unrevealed.
 
 ## Earlier final status (6 December 2026)
 
