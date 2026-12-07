@@ -60,6 +60,11 @@ async function run() {
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(width <= 400, "No horizontal page overflow on a phone viewport (" + width + "px)");
     console.log("Snapshot of", rows, "tokens; ANSEM and BONK reports rendered on a 390px viewport");
+    // Deep link from the Seeker app opens the requested token.
+    await page.goto(base + "/?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263");
+    await page.getByRole("status").filter({ hasText: /BONK report · priced/ }).waitFor({ timeout: 30000 });
+    assert.equal(await (await page.request.get(base + "/live.json")).json().then((j) => j.lot), live.lot, "live.json published");
+    console.log("Deep link ?mint= opened BONK; live.json is published");
     // A mint outside the snapshot needs the local API, and the hosted page says so.
     await page.getByLabel("Pricing mint").fill("Gh9ZwEmdLJ8DscKNTkTqPbNwLNNBjuSzaG9Vp2KGtKJr");
     await page.getByRole("button", { name: /Price the block/ }).click();

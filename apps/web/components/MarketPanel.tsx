@@ -64,7 +64,9 @@ export function MarketPanel({
       .then((d: Snapshot | null) => {
         if (!d) return;
         setSnap(d);
-        const first = d.tokens.find((t) => t.mint === defaultMint);
+        // A link such as /?mint=<address> (used by the Seeker app) opens that token.
+        const wanted = new URLSearchParams(window.location.search).get("mint") ?? defaultMint;
+        const first = d.tokens.find((t) => t.mint === wanted) ?? d.tokens.find((t) => t.mint === defaultMint);
         if (basePath && first) void load(first.mint, first.symbol);
       })
       .catch(() => {});

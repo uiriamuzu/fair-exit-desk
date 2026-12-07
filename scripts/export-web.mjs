@@ -26,4 +26,6 @@ mkdirSync(path.join(out, 'evidence'), {recursive: true});
 for (const name of ['ansem', 'bonk', 'whitewhale'])
   copyFileSync(path.resolve('cases', name + '.json'), path.join(out, 'evidence', name + '.json'));
 writeFileSync(path.join(out, '.nojekyll'), '');
+// The live lot manifest is public so other clients (the Seeker app) can find the current lot.
+copyFileSync(path.join(web, 'live.json'), path.join(out, 'live.json'));
 console.log('Static desk written to', out, 'with base path', prefix || '/');
